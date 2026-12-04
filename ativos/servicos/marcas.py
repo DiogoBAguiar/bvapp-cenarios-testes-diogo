@@ -65,8 +65,17 @@ def atualizar_marca(id_marca: int, dados: dict, usuario) -> dict:
     return depois
 
 
+def equipamentos_vinculados(id_marca: int, somente_ativos: bool = False) -> list[dict]:
+    """Equipamentos (inversores) que referenciam a marca, ordenados por série."""
+    vinculados = repositorios.inversores().filtrar(
+        lambda i: i.get("marca_id") == id_marca
+        and (not somente_ativos or i.get("situacao") == "Ativo")
+    )
+    return sorted(vinculados, key=lambda i: i["numero_serie"])
+
+
 def possui_vinculos(id_marca: int) -> bool:
-    return bool(repositorios.inversores().filtrar(lambda i: i.get("marca_id") == id_marca))
+    return bool(equipamentos_vinculados(id_marca))
 
 
 def excluir_marca(id_marca: int, usuario) -> str:

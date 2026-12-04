@@ -12,6 +12,17 @@
     <li>Site oficial: {{ marca.site_oficial|default:"Não informado" }}</li>
     <li>Telefone de suporte: {{ marca.telefone_suporte|default:"Não informado" }}</li>
   </ul>
+  {% if equipamentos %}
+    <h3>Equipamentos vinculados</h3>
+    <table>
+      <thead><tr><th>Série</th><th>Tipo</th><th>Situação</th></tr></thead>
+      <tbody>
+      {% for equipamento in equipamentos %}
+        <tr><td>{{ equipamento.numero_serie }}</td><td>Inversor</td><td>{{ equipamento.situacao }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
   <div class="acoes">
     <a class="botao" href="{% url 'ativos:marca_editar' marca.id %}">Editar</a>
     <a class="botao perigo" href="{% url 'ativos:marca_excluir' marca.id %}">Excluir</a>

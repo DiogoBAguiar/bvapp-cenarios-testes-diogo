@@ -46,7 +46,9 @@ def nova(request):
 
 @requer_permissao("marcas.visualizar")
 def detalhe(request, id_marca):
-    return render(request, "ativos/marcas/detalhe.html", {"marca": _marca_ou_404(id_marca)})
+    marca = _marca_ou_404(id_marca)
+    return render(request, "ativos/marcas/detalhe.html",
+                  {"marca": marca, "equipamentos": marcas.equipamentos_vinculados(id_marca)})
 
 
 @requer_permissao("marcas.editar")
