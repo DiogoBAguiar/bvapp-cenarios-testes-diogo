@@ -2,22 +2,19 @@
 from datetime import date
 
 from django.contrib import messages
-from django.http import Http404
 from django.shortcuts import redirect, render
 
 from ativos.formularios import InversorForm
 from ativos.servicos import inversores
-from ativos.views.marcas import copiar_erros
+from ativos.views.comum import copiar_erros, obter_ou_404
 from contas.permissoes import requer_permissao
 
 MENSAGEM_EXCLUSAO = "Inversor removido/inativado com sucesso"
 
 
 def _inversor_ou_404(id_inversor):
-    try:
-        return inversores.obter_inversor(id_inversor)
-    except inversores.InversorNaoEncontrado:
-        raise Http404("Inversor não encontrado.")
+    return obter_ou_404(inversores.obter_inversor, id_inversor,
+                        inversores.InversorNaoEncontrado, "Inversor não encontrado.")
 
 
 @requer_permissao("inversores.listar")

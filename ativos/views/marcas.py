@@ -1,26 +1,16 @@
 """Telas do cadastro de marcas (fabricantes)."""
 from django.contrib import messages
-from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from ativos.formularios import MarcaForm
 from ativos.servicos import marcas
+from ativos.views.comum import copiar_erros, obter_ou_404
 from contas.permissoes import requer_permissao
 
 
-def copiar_erros(form, erros: dict[str, list[str]]) -> None:
-    """Mostra no formulário os erros vindos das regras de negócio."""
-    for campo, mensagens in erros.items():
-        for mensagem in mensagens:
-            form.add_error(campo, mensagem)
-
-
 def _marca_ou_404(id_marca):
-    try:
-        return marcas.obter_marca(id_marca)
-    except marcas.MarcaNaoEncontrada:
-        raise Http404("Marca não encontrada.")
+    return obter_ou_404(marcas.obter_marca, id_marca, marcas.MarcaNaoEncontrada, "Marca não encontrada.")
 
 
 @requer_permissao("marcas.listar")
