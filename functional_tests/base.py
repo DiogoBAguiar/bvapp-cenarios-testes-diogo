@@ -246,6 +246,25 @@ class FunctionalTest(StaticLiveServerTestCase):
         self.assertEqual(len(prontos), 1, f"esperava 1 arquivo {extensao}")
         return prontos[0]
 
+    def ler_csv(self, caminho):
+        """Linhas do CSV exportado (UTF-8 com BOM, separador ';')."""
+        import csv
+
+        with open(caminho, encoding="utf-8-sig", newline="") as arquivo:
+            leitor = csv.DictReader(arquivo, delimiter=";")
+            return leitor.fieldnames, list(leitor)
+
+    def assert_pdf_lista_em_ordem(self, caminho, esperados, ausentes=()):
+        """O PDF contém os textos esperados, nessa ordem, e nenhum ausente."""
+        conteudo = caminho.read_bytes()
+        self.assertTrue(conteudo.startswith(b"%PDF"), "o arquivo não é um PDF")
+        posicoes = [conteudo.find(texto.encode("latin-1")) for texto in esperados]
+        faltando = [t for t, p in zip(esperados, posicoes) if p == -1]
+        self.assertEqual(faltando, [], "textos ausentes no PDF")
+        self.assertEqual(posicoes, sorted(posicoes), "ordem diferente da consulta")
+        for texto in ausentes:
+            self.assertNotIn(texto.encode("latin-1"), conteudo)
+
     def limpar_downloads(self):
         for arquivo in self.pasta_downloads.iterdir():
             arquivo.unlink()
