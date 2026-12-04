@@ -5,10 +5,10 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from ativos import exportacao, repositorios
+from ativos import repositorios
 from ativos.formularios import SITUACOES, HistoricoForm, InversorForm
 from ativos.servicos import inversores
-from ativos.views.comum import copiar_erros, obter_ou_404, paginar
+from ativos.views.comum import copiar_erros, exportar_consulta, obter_ou_404, paginar
 from contas.permissoes import requer_permissao
 
 MENSAGEM_EXCLUSAO = "Inversor removido/inativado com sucesso"
@@ -43,15 +43,11 @@ def lista(request):
 def exportar(request, formato):
     """Exportação coletiva: todos os registros filtrados, na ordem da consulta."""
     _, _, encontrados = _consulta(request)
-    if not encontrados:
-        messages.info(request, "Nenhum inversor atende aos filtros; nenhum arquivo foi gerado.")
-        return redirect(f"{request.path.split('exportar')[0]}?{request.GET.urlencode()}")
-    colunas, linhas = inversores.tabela_de_exportacao(encontrados)
-    if formato == "csv":
-        return exportacao.resposta_de_arquivo(exportacao.gerar_csv(colunas, linhas), "inversores.csv")
-    conteudo = exportacao.gerar_pdf("Inversores", colunas, linhas,
-                                    subtitulo=f"{len(linhas)} inversores exportados")
-    return exportacao.resposta_de_arquivo(conteudo, "inversores.pdf")
+    return exportar_consulta(
+        request, formato, encontrados, tabela=inversores.tabela_de_exportacao,
+        nome="inversores", titulo="Inversores", url_lista="ativos:inversores",
+        vazio="Nenhum inversor atende aos filtros; nenhum arquivo foi gerado.",
+    )
 
 
 @requer_permissao("inversores.criar")

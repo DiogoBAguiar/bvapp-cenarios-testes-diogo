@@ -2,10 +2,9 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
-from ativos import exportacao
 from ativos.formularios import MarcaForm
 from ativos.servicos import marcas
-from ativos.views.comum import copiar_erros, obter_ou_404, paginar
+from ativos.views.comum import copiar_erros, exportar_consulta, obter_ou_404, paginar
 from contas.permissoes import requer_permissao
 
 
@@ -33,15 +32,11 @@ def lista(request):
 def exportar(request, formato):
     """Exportação coletiva: todos os registros filtrados, na ordem da consulta."""
     _, _, encontradas = _consulta(request)
-    if not encontradas:
-        messages.info(request, "Nenhuma marca atende aos filtros; nenhum arquivo foi gerado.")
-        return redirect(f"{request.path.split('exportar')[0]}?{request.GET.urlencode()}")
-    colunas, linhas = marcas.tabela_de_exportacao(encontradas)
-    if formato == "csv":
-        return exportacao.resposta_de_arquivo(exportacao.gerar_csv(colunas, linhas), "marcas.csv")
-    conteudo = exportacao.gerar_pdf("Marcas (fabricantes)", colunas, linhas,
-                                    subtitulo=f"{len(linhas)} marcas exportadas")
-    return exportacao.resposta_de_arquivo(conteudo, "marcas.pdf")
+    return exportar_consulta(
+        request, formato, encontradas, tabela=marcas.tabela_de_exportacao,
+        nome="marcas", titulo="Marcas (fabricantes)", url_lista="ativos:marcas",
+        vazio="Nenhuma marca atende aos filtros; nenhum arquivo foi gerado.",
+    )
 
 
 @requer_permissao("marcas.criar")

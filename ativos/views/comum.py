@@ -1,6 +1,11 @@
 """Apoio reaproveitado pelas telas de cadastro."""
+from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import Http404
+from django.shortcuts import redirect
+from django.urls import reverse
+
+from ativos import exportacao
 
 ITENS_POR_PAGINA = 10
 
@@ -26,3 +31,20 @@ def paginar(request, lista):
     parametros = request.GET.copy()
     parametros.pop("pagina", None)
     return pagina, parametros.urlencode()
+
+
+def exportar_consulta(request, formato, encontrados, *, tabela, nome, titulo, url_lista, vazio):
+    """Responde a exportação coletiva de qualquer cadastro.
+
+    ``tabela`` converte a lista em (colunas, linhas); consulta vazia não gera
+    arquivo e volta para a lista com os mesmos filtros.
+    """
+    if not encontrados:
+        messages.info(request, vazio)
+        return redirect(f"{reverse(url_lista)}?{request.GET.urlencode()}")
+    colunas, linhas = tabela(encontrados)
+    if formato == "csv":
+        return exportacao.resposta_de_arquivo(exportacao.gerar_csv(colunas, linhas), f"{nome}.csv")
+    conteudo = exportacao.gerar_pdf(titulo, colunas, linhas,
+                                    subtitulo=f"{len(linhas)} registros exportados")
+    return exportacao.resposta_de_arquivo(conteudo, f"{nome}.pdf")
