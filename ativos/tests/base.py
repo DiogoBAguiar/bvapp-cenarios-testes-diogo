@@ -28,3 +28,21 @@ def dados_marca(**campos):
     }
     dados.update(campos)
     return dados
+
+
+def dados_inversor(marca_id, **campos):
+    dados = {
+        "numero_serie": "INV-ESTUDO-001",
+        "marca_id": marca_id,
+        "modelo": "Modelo Estudo A",
+        "fornecedor": "Fornecedor Estudo A",
+        "usina": "Usina Estudo A",
+        "operadora": "Operadora Estudo A",
+        "potencia_kw": "5",
+        "data_instalacao": "2026-10-01",
+        "situacao": "Ativo",
+        "garantia_compra": "",
+        "garantia_instalacao": "",
+    }
+    dados.update(campos)
+    return dados
