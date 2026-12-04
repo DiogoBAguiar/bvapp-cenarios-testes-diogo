@@ -168,6 +168,17 @@ class FunctionalTest(StaticLiveServerTestCase):
 
         return repositorios.inversores().filtrar(lambda i: i["numero_serie"] == serie)
 
+    def remover_inversor_por_fora(self, id_inversor):
+        """Simula outra pessoa removendo o registro enquanto a tela está aberta."""
+        from ativos import repositorios
+
+        repositorios.inversores().remover(id_inversor)
+
+    def remover_marca_por_fora(self, id_marca):
+        from ativos import repositorios
+
+        repositorios.marcas().remover(id_marca)
+
     def marca_no_arquivo(self, id_marca):
         from ativos import repositorios
 
