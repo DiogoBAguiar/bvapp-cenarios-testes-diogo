@@ -6,11 +6,17 @@ from contas.middleware import CHAVE_SESSAO
 from contas.usuarios import autenticar
 
 
+def _destino_seguro(request) -> str:
+    """Página para onde voltar após entrar; ignora endereços de outro site."""
+    proximo = request.GET.get("proximo") or request.POST.get("proximo") or "/"
+    if url_has_allowed_host_and_scheme(proximo, allowed_hosts={request.get_host()}):
+        return proximo
+    return "/"
+
+
 def entrar(request):
     erro = None
-    proximo = request.GET.get("proximo") or request.POST.get("proximo") or "/"
-    if not url_has_allowed_host_and_scheme(proximo, allowed_hosts={request.get_host()}):
-        proximo = "/"
+    proximo = _destino_seguro(request)
     if request.method == "POST":
         usuario = autenticar(request.POST.get("login", ""), request.POST.get("senha", ""))
         if usuario:

@@ -13,12 +13,17 @@ from django.urls import reverse
 from django.utils.http import urlencode
 
 
+def _redirecionar_para_entrada(request):
+    destino = urlencode({"proximo": request.get_full_path()})
+    return redirect(f"{reverse('contas:entrar')}?{destino}")
+
+
 def requer_permissao(permissao: str | None = None):
     def decorador(view):
         @wraps(view)
         def protegida(request, *args, **kwargs):
             if request.usuario is None:
-                return redirect(f"{reverse('contas:entrar')}?{urlencode({'proximo': request.get_full_path()})}")
+                return _redirecionar_para_entrada(request)
             if permissao and not request.usuario.pode(permissao):
                 return render(request, "contas/acesso_negado.html", status=403)
             return view(request, *args, **kwargs)
