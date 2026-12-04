@@ -61,3 +61,43 @@ class GerarFichaPdfTest(SimpleTestCase):
         from ativos.exportacao import gerar_ficha_pdf
 
         self.assertIn(b"Registro A", gerar_ficha_pdf("Ficha", [("Nome", "Registro A")]))
+
+
+class FalhaSimuladaTest(SimpleTestCase):
+
+    def test_com_falha_preparada_nenhum_arquivo_e_gerado(self):
+        from django.test import override_settings
+
+        from ativos.exportacao import ExportacaoFalhou, gerar_ficha_pdf
+
+        with override_settings(BVAPP_SIMULAR_FALHA_EXPORTACAO=True):
+            for gerar in (lambda: gerar_csv(COLUNAS, LINHAS),
+                          lambda: gerar_pdf("T", COLUNAS, LINHAS),
+                          lambda: gerar_ficha_pdf("T", [("a", "b")])):
+                with self.assertRaises(ExportacaoFalhou):
+                    gerar()
+
+    def test_sem_falha_preparada_gera_normalmente(self):
+        self.assertTrue(gerar_csv(COLUNAS, LINHAS))
+
+
+class RespostaDeArquivoTest(SimpleTestCase):
+
+    def test_anexo_com_nome_e_tipo(self):
+        from ativos.exportacao import resposta_de_arquivo
+
+        resposta = resposta_de_arquivo(b"%PDF-1.4", "x.pdf")
+        self.assertEqual(resposta["Content-Type"], "application/pdf")
+        self.assertEqual(resposta["Content-Disposition"], 'attachment; filename="x.pdf"')
+
+    def test_token_de_andamento_vira_cookie(self):
+        from ativos.exportacao import COOKIE_ANDAMENTO, resposta_de_arquivo
+
+        resposta = resposta_de_arquivo(b"a;b", "x.csv", token="12345")
+        self.assertEqual(resposta.cookies[COOKIE_ANDAMENTO].value, "12345")
+
+    def test_token_invalido_e_ignorado(self):
+        from ativos.exportacao import COOKIE_ANDAMENTO, resposta_de_arquivo
+
+        resposta = resposta_de_arquivo(b"a;b", "x.csv", token="<script>")
+        self.assertNotIn(COOKIE_ANDAMENTO, resposta.cookies)
