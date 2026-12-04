@@ -9,6 +9,13 @@ from ativos.servicos import marcas
 from contas.permissoes import requer_permissao
 
 
+def copiar_erros(form, erros: dict[str, list[str]]) -> None:
+    """Mostra no formulário os erros vindos das regras de negócio."""
+    for campo, mensagens in erros.items():
+        for mensagem in mensagens:
+            form.add_error(campo, mensagem)
+
+
 def _marca_ou_404(id_marca):
     try:
         return marcas.obter_marca(id_marca)
@@ -30,9 +37,7 @@ def nova(request):
         try:
             marca = marcas.criar_marca(form.cleaned_data, request.usuario)
         except marcas.DadosInvalidos as erro:
-            for campo, mensagens in erro.erros.items():
-                for mensagem in mensagens:
-                    form.add_error(campo, mensagem)
+            copiar_erros(form, erro.erros)
         else:
             messages.success(request, "Marca cadastrada com sucesso")
             return redirect("ativos:marca_detalhe", id_marca=marca["id"])
@@ -52,9 +57,7 @@ def editar(request, id_marca):
         try:
             marcas.atualizar_marca(id_marca, form.cleaned_data, request.usuario)
         except marcas.DadosInvalidos as erro:
-            for campo, mensagens in erro.erros.items():
-                for mensagem in mensagens:
-                    form.add_error(campo, mensagem)
+            copiar_erros(form, erro.erros)
         else:
             messages.success(request, "Marca atualizada com sucesso")
             return redirect("ativos:marca_detalhe", id_marca=id_marca)
