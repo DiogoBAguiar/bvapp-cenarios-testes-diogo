@@ -42,10 +42,28 @@ def obter_marca(id_marca: int) -> dict:
     return marca
 
 
-def buscar_marcas(termo: str = "") -> list[dict]:
+ORDENS = {
+    "nome": ("Nome (A→Z)", False),
+    "-nome": ("Nome (Z→A)", True),
+}
+ORDEM_PADRAO = "nome"
+
+
+def buscar_marcas(termo: str = "", ordem: str = ORDEM_PADRAO) -> list[dict]:
+    """Consulta completa (todas as páginas), na ordem escolhida."""
     termo = _normalizar(termo or "")
+    _, decrescente = ORDENS.get(ordem, ORDENS[ORDEM_PADRAO])
     encontradas = repositorios.marcas().filtrar(lambda m: termo in _normalizar(m["nome"]))
-    return sorted(encontradas, key=lambda m: _normalizar(m["nome"]))
+    return sorted(encontradas, key=lambda m: _normalizar(m["nome"]), reverse=decrescente)
+
+
+COLUNAS_EXPORTACAO = ["Nome", "Site Oficial", "E-mail de Suporte", "Telefone de Suporte"]
+
+
+def tabela_de_exportacao(lista: list[dict]) -> tuple[list[str], list[list[str]]]:
+    """[RN4] do UCS008 (colunas do levantamento, pendentes nos CAs)."""
+    linhas = [[m["nome"], m["site_oficial"], m["email_suporte"], m["telefone_suporte"]] for m in lista]
+    return COLUNAS_EXPORTACAO, linhas
 
 
 def criar_marca(dados: dict, usuario) -> dict:

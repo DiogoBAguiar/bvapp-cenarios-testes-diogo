@@ -2,9 +2,10 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
+from ativos import exportacao
 from ativos.formularios import MarcaForm
 from ativos.servicos import marcas
-from ativos.views.comum import copiar_erros, obter_ou_404
+from ativos.views.comum import copiar_erros, obter_ou_404, paginar
 from contas.permissoes import requer_permissao
 
 
@@ -12,11 +13,35 @@ def _marca_ou_404(id_marca):
     return obter_ou_404(marcas.obter_marca, id_marca, marcas.MarcaNaoEncontrada, "Marca não encontrada.")
 
 
+def _consulta(request):
+    termo = request.GET.get("q", "").strip()
+    ordem = request.GET.get("ordem", marcas.ORDEM_PADRAO)
+    return termo, ordem, marcas.buscar_marcas(termo, ordem)
+
+
 @requer_permissao("marcas.listar")
 def lista(request):
-    termo = request.GET.get("q", "")
-    return render(request, "ativos/marcas/lista.html",
-                  {"marcas": marcas.buscar_marcas(termo), "termo": termo})
+    termo, ordem, encontradas = _consulta(request)
+    pagina, query = paginar(request, encontradas)
+    return render(request, "ativos/marcas/lista.html", {
+        "pagina": pagina, "query": query, "total": len(encontradas),
+        "termo": termo, "ordem": ordem, "ordens": marcas.ORDENS,
+    })
+
+
+@requer_permissao("marcas.listar")
+def exportar(request, formato):
+    """Exportação coletiva: todos os registros filtrados, na ordem da consulta."""
+    _, _, encontradas = _consulta(request)
+    if not encontradas:
+        messages.info(request, "Nenhuma marca atende aos filtros; nenhum arquivo foi gerado.")
+        return redirect(f"{request.path.split('exportar')[0]}?{request.GET.urlencode()}")
+    colunas, linhas = marcas.tabela_de_exportacao(encontradas)
+    if formato == "csv":
+        return exportacao.resposta_de_arquivo(exportacao.gerar_csv(colunas, linhas), "marcas.csv")
+    conteudo = exportacao.gerar_pdf("Marcas (fabricantes)", colunas, linhas,
+                                    subtitulo=f"{len(linhas)} marcas exportadas")
+    return exportacao.resposta_de_arquivo(conteudo, "marcas.pdf")
 
 
 @requer_permissao("marcas.criar")

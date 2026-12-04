@@ -70,11 +70,62 @@ def obter_inversor(id_inversor: int) -> dict:
     return _com_nome_da_marca(_registro(id_inversor))
 
 
-def buscar_inversores(filtros: dict | None = None) -> list[dict]:
+# Filtros de texto (contém, sem diferenciar maiúsculas): nome do filtro -> campo.
+FILTROS_TEXTO = {
+    "serie": "numero_serie", "modelo": "modelo", "fornecedor": "fornecedor",
+    "usina": "usina", "operadora": "operadora",
+}
+
+ORDENS = {
+    "serie": ("Série (A→Z)", lambda i: i["numero_serie"], False),
+    "-serie": ("Série (Z→A)", lambda i: i["numero_serie"], True),
+    "potencia": ("Potência (menor primeiro)", lambda i: Decimal(i["potencia_kw"]), False),
+    "-potencia": ("Potência (maior primeiro)", lambda i: Decimal(i["potencia_kw"]), True),
+    "instalacao": ("Instalação (mais antiga primeiro)", lambda i: i["data_instalacao"], False),
+    "-instalacao": ("Instalação (mais recente primeiro)", lambda i: i["data_instalacao"], True),
+}
+ORDEM_PADRAO = "serie"
+
+
+def _atende(inversor: dict, filtros: dict) -> bool:
+    for filtro, campo in FILTROS_TEXTO.items():
+        termo = _normalizar(filtros.get(filtro, ""))
+        if termo and termo not in _normalizar(inversor.get(campo, "")):
+            return False
+    marca_id = str(filtros.get("marca_id") or "")
+    if marca_id and str(inversor.get("marca_id")) != marca_id:
+        return False
+    situacao = filtros.get("situacao") or ""
+    return not situacao or inversor.get("situacao") == situacao
+
+
+def buscar_inversores(filtros: dict | None = None, ordem: str = ORDEM_PADRAO) -> list[dict]:
+    """Consulta completa (todas as páginas), na ordem escolhida."""
     filtros = filtros or {}
-    serie = _normalizar(filtros.get("serie", ""))
-    encontrados = repositorios.inversores().filtrar(lambda i: serie in _normalizar(i["numero_serie"]))
-    return [_com_nome_da_marca(i) for i in sorted(encontrados, key=lambda i: i["numero_serie"])]
+    _, chave, decrescente = ORDENS.get(ordem, ORDENS[ORDEM_PADRAO])
+    encontrados = repositorios.inversores().filtrar(lambda i: _atende(i, filtros))
+    encontrados.sort(key=lambda i: i["numero_serie"])
+    encontrados.sort(key=chave, reverse=decrescente)
+    return [_com_nome_da_marca(i) for i in encontrados]
+
+
+COLUNAS_EXPORTACAO = [
+    "Número de Série", "Potência", "Modelo", "Fabricante", "Fornecedor", "Usina",
+    "Posse", "Situação", "Garantia de Compra", "Garantia de Instalação",
+]
+
+
+def tabela_de_exportacao(lista: list[dict]) -> tuple[list[str], list[list[str]]]:
+    """[RN4] do UCS005. 'Posse' mostra a operadora (equivalência pendente)."""
+    linhas = [
+        [
+            i["numero_serie"], f"{i['potencia_kw']} kW", i["modelo"], i["marca_nome"],
+            i["fornecedor"], i["usina"], i["operadora"], i["situacao"],
+            i.get("garantia_compra", ""), i.get("garantia_instalacao", ""),
+        ]
+        for i in lista
+    ]
+    return COLUNAS_EXPORTACAO, linhas
 
 
 def criar_inversor(dados: dict, usuario) -> dict:

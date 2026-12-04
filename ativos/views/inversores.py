@@ -5,9 +5,10 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from ativos.formularios import HistoricoForm, InversorForm
+from ativos import exportacao, repositorios
+from ativos.formularios import SITUACOES, HistoricoForm, InversorForm
 from ativos.servicos import inversores
-from ativos.views.comum import copiar_erros, obter_ou_404
+from ativos.views.comum import copiar_erros, obter_ou_404, paginar
 from contas.permissoes import requer_permissao
 
 MENSAGEM_EXCLUSAO = "Inversor removido/inativado com sucesso"
@@ -18,11 +19,39 @@ def _inversor_ou_404(id_inversor):
                         inversores.InversorNaoEncontrado, "Inversor não encontrado.")
 
 
+CAMPOS_FILTRO = ("serie", "modelo", "marca_id", "fornecedor", "usina", "operadora", "situacao")
+
+
+def _consulta(request):
+    filtros = {campo: request.GET.get(campo, "").strip() for campo in CAMPOS_FILTRO}
+    ordem = request.GET.get("ordem", inversores.ORDEM_PADRAO)
+    return filtros, ordem, inversores.buscar_inversores(filtros, ordem)
+
+
 @requer_permissao("inversores.listar")
 def lista(request):
-    filtros = {"serie": request.GET.get("serie", "")}
-    return render(request, "ativos/inversores/lista.html",
-                  {"inversores": inversores.buscar_inversores(filtros), "filtros": filtros})
+    filtros, ordem, encontrados = _consulta(request)
+    pagina, query = paginar(request, encontrados)
+    return render(request, "ativos/inversores/lista.html", {
+        "pagina": pagina, "query": query, "total": len(encontrados), "filtros": filtros,
+        "ordem": ordem, "ordens": inversores.ORDENS, "situacoes": SITUACOES,
+        "marcas": sorted(repositorios.marcas().listar(), key=lambda m: m["nome"].casefold()),
+    })
+
+
+@requer_permissao("inversores.listar")
+def exportar(request, formato):
+    """Exportação coletiva: todos os registros filtrados, na ordem da consulta."""
+    _, _, encontrados = _consulta(request)
+    if not encontrados:
+        messages.info(request, "Nenhum inversor atende aos filtros; nenhum arquivo foi gerado.")
+        return redirect(f"{request.path.split('exportar')[0]}?{request.GET.urlencode()}")
+    colunas, linhas = inversores.tabela_de_exportacao(encontrados)
+    if formato == "csv":
+        return exportacao.resposta_de_arquivo(exportacao.gerar_csv(colunas, linhas), "inversores.csv")
+    conteudo = exportacao.gerar_pdf("Inversores", colunas, linhas,
+                                    subtitulo=f"{len(linhas)} inversores exportados")
+    return exportacao.resposta_de_arquivo(conteudo, "inversores.pdf")
 
 
 @requer_permissao("inversores.criar")

@@ -3,15 +3,39 @@
 {% block titulo %}Inversores — BVapp{% endblock %}
 {% block conteudo %}
 <h1>Inversores cadastrados</h1>
-<form method="get" class="acoes">
-  <input name="serie" value="{{ filtros.serie }}" placeholder="Número de série" aria-label="Número de série">
-  <button type="submit">Pesquisar</button>
-  {% if request.usuario|pode:"inversores.criar" %}<a class="botao secundario" href="{% url 'ativos:inversor_novo' %}">Novo inversor</a>{% endif %}
+<form method="get" class="cartao filtros">
+  <label>Série <input name="serie" value="{{ filtros.serie }}"></label>
+  <label>Modelo <input name="modelo" value="{{ filtros.modelo }}"></label>
+  <label>Fabricante
+    <select name="marca_id">
+      <option value="">Todos</option>
+      {% for marca in marcas %}<option value="{{ marca.id }}" {% if filtros.marca_id == marca.id|stringformat:"d" %}selected{% endif %}>{{ marca.nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Fornecedor <input name="fornecedor" value="{{ filtros.fornecedor }}"></label>
+  <label>Usina <input name="usina" value="{{ filtros.usina }}"></label>
+  <label>Operadora <input name="operadora" value="{{ filtros.operadora }}"></label>
+  <label>Situação
+    <select name="situacao">
+      <option value="">Todas</option>
+      {% for valor, rotulo in situacoes %}<option value="{{ valor }}" {% if filtros.situacao == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Ordenação
+    <select name="ordem">
+      {% for chave, opcao in ordens.items %}<option value="{{ chave }}" {% if ordem == chave %}selected{% endif %}>{{ opcao.0 }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="acoes">
+    <button type="submit">Pesquisar</button>
+    {% if request.usuario|pode:"inversores.criar" %}<a class="botao secundario" href="{% url 'ativos:inversor_novo' %}">Novo inversor</a>{% endif %}
+  </div>
 </form>
+{% include "ativos/parciais/exportar.html" with url_exportar="ativos:inversores_exportar" %}
 <table>
   <thead><tr><th>Série</th><th>Marca</th><th>Modelo</th><th>Potência</th><th>Instalação</th><th>Situação</th></tr></thead>
   <tbody>
-  {% for inversor in inversores %}
+  {% for inversor in pagina %}
     <tr>
       <td><a href="{% url 'ativos:inversor_detalhe' inversor.id %}">{{ inversor.numero_serie }}</a></td>
       <td>{{ inversor.marca_nome }}</td>
@@ -25,4 +49,5 @@
   {% endfor %}
   </tbody>
 </table>
+{% include "ativos/parciais/paginacao.html" with rotulo="inversores" %}
 {% endblock %}

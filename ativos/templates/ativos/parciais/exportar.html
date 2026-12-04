@@ -1,0 +1,4 @@
+<div class="acoes" aria-label="Exportar a consulta">
+  <a class="botao exportar" href="{% url url_exportar 'pdf' %}?{{ query }}">Exportar PDF</a>
+  <a class="botao exportar" href="{% url url_exportar 'csv' %}?{{ query }}">Exportar CSV</a>
+</div>

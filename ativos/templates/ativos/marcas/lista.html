@@ -5,13 +5,17 @@
 <h1>Marcas cadastradas</h1>
 <form method="get" class="acoes">
   <input name="q" value="{{ termo }}" placeholder="Nome da marca" aria-label="Buscar marca">
+  <select name="ordem" aria-label="Ordenação">
+    {% for chave, opcao in ordens.items %}<option value="{{ chave }}" {% if ordem == chave %}selected{% endif %}>{{ opcao.0 }}</option>{% endfor %}
+  </select>
   <button type="submit">Pesquisar</button>
   {% if request.usuario|pode:"marcas.criar" %}<a class="botao secundario" href="{% url 'ativos:marca_nova' %}">Nova marca</a>{% endif %}
 </form>
+{% include "ativos/parciais/exportar.html" with url_exportar="ativos:marcas_exportar" %}
 <table>
   <thead><tr><th>Nome</th><th>ID internacional</th><th>E-mail de suporte</th><th>Situação</th></tr></thead>
   <tbody>
-  {% for marca in marcas %}
+  {% for marca in pagina %}
     <tr>
       <td><a href="{% url 'ativos:marca_detalhe' marca.id %}">{{ marca.nome }}</a></td>
       <td>{{ marca.id_internacional }}</td>
@@ -23,4 +27,5 @@
   {% endfor %}
   </tbody>
 </table>
+{% include "ativos/parciais/paginacao.html" with rotulo="marcas" %}
 {% endblock %}

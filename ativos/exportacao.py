@@ -1,0 +1,65 @@
+"""
+Geração reaproveitável de arquivos de exportação (CSV e PDF).
+
+Autor: Diogo Bruno Ferreira Martins de Aguiar
+
+As funções recebem colunas e linhas já prontas; não conhecem inversores
+nem marcas, por isso servem a qualquer cadastro.
+"""
+import csv
+import io
+
+from django.http import HttpResponse
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+ESTILO_TABELA = TableStyle([
+    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f5f8b")),
+    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+    ("FONTSIZE", (0, 0), (-1, -1), 7),
+    ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#eef2f5")]),
+])
+
+
+def gerar_csv(colunas: list[str], linhas: list[list[str]]) -> bytes:
+    """CSV em UTF-8 com BOM e ';' (abre corretamente no Excel em português)."""
+    saida = io.StringIO()
+    escritor = csv.writer(saida, delimiter=";", lineterminator="\r\n")
+    escritor.writerow(colunas)
+    escritor.writerows(linhas)
+    return ("\ufeff" + saida.getvalue()).encode("utf-8")
+
+
+def _documento(buffer, titulo):
+    return SimpleDocTemplate(
+        buffer, pagesize=landscape(A4), title=titulo, author="BVapp — Ativos",
+        leftMargin=1.2 * cm, rightMargin=1.2 * cm, topMargin=1.2 * cm, bottomMargin=1.2 * cm,
+        pageCompression=0,  # texto legível no arquivo: permite conferir o conteúdo nos testes
+    )
+
+
+def gerar_pdf(titulo: str, colunas: list[str], linhas: list[list[str]], subtitulo: str = "") -> bytes:
+    """Relatório tabular; o cabeçalho da tabela se repete a cada página."""
+    buffer = io.BytesIO()
+    estilos = getSampleStyleSheet()
+    elementos = [Paragraph(titulo, estilos["Title"])]
+    if subtitulo:
+        elementos.append(Paragraph(subtitulo, estilos["Normal"]))
+    elementos.append(Spacer(1, 0.4 * cm))
+    tabela = Table([colunas, *linhas], repeatRows=1)
+    tabela.setStyle(ESTILO_TABELA)
+    elementos.append(tabela)
+    _documento(buffer, titulo).build(elementos)
+    return buffer.getvalue()
+
+
+def resposta_de_arquivo(conteudo: bytes, nome_arquivo: str) -> HttpResponse:
+    tipo = "application/pdf" if nome_arquivo.endswith(".pdf") else "text/csv; charset=utf-8"
+    resposta = HttpResponse(conteudo, content_type=tipo)
+    resposta["Content-Disposition"] = f'attachment; filename="{nome_arquivo}"'
+    return resposta
