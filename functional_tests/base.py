@@ -81,7 +81,10 @@ class FunctionalTest(StaticLiveServerTestCase):
     def setUp(self):
         self.pasta_dados = Path(tempfile.mkdtemp(prefix="bvapp-dados-"))
         self.pasta_downloads = Path(tempfile.mkdtemp(prefix="bvapp-downloads-"))
-        self._configuracao = override_settings(BVAPP_DADOS_DIR=self.pasta_dados)
+        self._configuracao = override_settings(
+            BVAPP_DADOS_DIR=self.pasta_dados,
+            PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
+        )
         self._configuracao.enable()
         self.browser = criar_navegador(self.pasta_downloads)
 
@@ -90,6 +93,26 @@ class FunctionalTest(StaticLiveServerTestCase):
         self._configuracao.disable()
         shutil.rmtree(self.pasta_dados, ignore_errors=True)
         shutil.rmtree(self.pasta_downloads, ignore_errors=True)
+
+    # ---- massa de teste -------------------------------------------------
+
+    SENHA_TESTE = "senha-de-teste"
+
+    def criar_usuario(self, login, nome, perfil):
+        from contas.usuarios import criar_usuario
+
+        return criar_usuario(login, nome, perfil, self.SENHA_TESTE)
+
+    def entrar_como(self, login):
+        self.abrir("/entrar/")
+        self.preencher("login", login)
+        self.preencher("senha", self.SENHA_TESTE)
+        self.clicar("Entrar")
+        self.esperar_texto("Sair")
+
+    def sair(self):
+        self.clicar("Sair")
+        self.esperar_texto("Entrar no BVapp")
 
     # ---- navegação -------------------------------------------------------
 
