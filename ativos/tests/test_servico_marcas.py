@@ -92,3 +92,24 @@ class ExcluirMarcaTest(TesteComDadosTemporarios):
         criada = marcas.criar_marca(dados_marca(), ADMIN)
         marcas.excluir_marca(criada["id"], ADMIN)
         self.assertEqual(repositorios.auditoria().listar()[-1]["acao"], "Exclusão")
+
+
+class EquipamentosVinculadosTest(TesteComDadosTemporarios):
+
+    def test_lista_os_equipamentos_da_marca_por_serie(self):
+        marca = marcas.criar_marca(dados_marca(), ADMIN)
+        outra = marcas.criar_marca(dados_marca(nome="Outra"), ADMIN)
+        inversores = repositorios.inversores()
+        inversores.adicionar({"numero_serie": "B-2", "marca_id": marca["id"], "situacao": "Ativo"})
+        inversores.adicionar({"numero_serie": "A-1", "marca_id": marca["id"], "situacao": "Inativo"})
+        inversores.adicionar({"numero_serie": "C-3", "marca_id": outra["id"], "situacao": "Ativo"})
+        self.assertEqual([i["numero_serie"] for i in marcas.equipamentos_vinculados(marca["id"])],
+                         ["A-1", "B-2"])
+
+    def test_somente_ativos(self):
+        marca = marcas.criar_marca(dados_marca(), ADMIN)
+        inversores = repositorios.inversores()
+        inversores.adicionar({"numero_serie": "A-1", "marca_id": marca["id"], "situacao": "Ativo"})
+        inversores.adicionar({"numero_serie": "B-2", "marca_id": marca["id"], "situacao": "Inativo"})
+        self.assertEqual([i["numero_serie"] for i in
+                          marcas.equipamentos_vinculados(marca["id"], somente_ativos=True)], ["A-1"])
