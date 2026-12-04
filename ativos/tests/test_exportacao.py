@@ -39,3 +39,25 @@ class GerarPdfTest(SimpleTestCase):
         self.assertGreater(conteudo.count(b"/Type /Page\n") + conteudo.count(b"/Type /Page "), 1)
         for linha in linhas:
             self.assertIn(linha[0].encode(), conteudo)
+
+
+class GerarFichaPdfTest(SimpleTestCase):
+
+    def test_ficha_com_campos_e_tabela_opcional(self):
+        from ativos.exportacao import gerar_ficha_pdf
+
+        conteudo = gerar_ficha_pdf(
+            "Ficha de estudo",
+            [("Nome", "Registro A"), ("Situacao", "Ativo")],
+            tabela=("Itens vinculados", ["Codigo"], [["ITEM-1"], ["ITEM-2"]]),
+        )
+        self.assertTrue(conteudo.startswith(b"%PDF"))
+        posicoes = [conteudo.find(t) for t in (b"Ficha de estudo", b"Registro A", b"Itens vinculados",
+                                               b"ITEM-1", b"ITEM-2")]
+        self.assertNotIn(-1, posicoes)
+        self.assertEqual(posicoes, sorted(posicoes))
+
+    def test_ficha_sem_tabela(self):
+        from ativos.exportacao import gerar_ficha_pdf
+
+        self.assertIn(b"Registro A", gerar_ficha_pdf("Ficha", [("Nome", "Registro A")]))

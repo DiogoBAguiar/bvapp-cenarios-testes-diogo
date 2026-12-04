@@ -130,3 +130,17 @@ class ConsultaEExportacaoDeMarcasTest(TesteComDadosTemporarios):
         colunas, linhas = marcas.tabela_de_exportacao(marcas.buscar_marcas("beta"))
         self.assertEqual(colunas, ["Nome", "Site Oficial", "E-mail de Suporte", "Telefone de Suporte"])
         self.assertEqual(linhas, [["Beta", "https://Beta.invalid", "suporte@example.invalid", ""]])
+
+
+class FichaDaMarcaTest(TesteComDadosTemporarios):
+
+    def test_campos_e_somente_equipamentos_ativos(self):
+        marca = marcas.criar_marca(dados_marca(site_oficial=""), ADMIN)
+        repositorios.inversores().adicionar({"numero_serie": "B", "marca_id": marca["id"], "situacao": "Ativo"})
+        repositorios.inversores().adicionar({"numero_serie": "A", "marca_id": marca["id"], "situacao": "Inativo"})
+        campos, (titulo, colunas, linhas) = marcas.ficha(marca["id"])
+        self.assertEqual(dict(campos)["Nome"], "Marca Estudo A")
+        self.assertEqual(dict(campos)["Site oficial"], "Não informado")
+        self.assertEqual(titulo, "Equipamentos ativos vinculados")
+        self.assertEqual(colunas, ["Série", "Tipo", "Situação"])
+        self.assertEqual(linhas, [["B", "Inversor", "Ativo"]])

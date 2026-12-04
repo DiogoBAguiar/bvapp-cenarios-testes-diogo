@@ -170,3 +170,15 @@ class ConsultaEExportacaoDeInversoresTest(InversorTestBase):
         self.assertEqual(linhas, [["B-02", "10 kW", "Modelo Estudo A", "Marca Estudo A",
                                    "Fornecedor Estudo A", "Usina Norte", "Operadora Estudo A",
                                    "Ativo", "", ""]])
+
+
+class FichaDoInversorTest(InversorTestBase):
+
+    def test_campos_da_ficha(self):
+        criado = self.criar(potencia_kw="8")
+        campos = dict(inversores.campos_da_ficha(inversores.obter_inversor(criado["id"])))
+        self.assertEqual(campos["Número de série"], "INV-ESTUDO-001")
+        self.assertEqual(campos["Marca"], "Marca Estudo A")
+        self.assertEqual(campos["Potência nominal"], "8 kW")
+        self.assertEqual(campos["Data de instalação"], "01/10/2026")
+        self.assertEqual(campos["Garantia de instalação"], "Não informado")
