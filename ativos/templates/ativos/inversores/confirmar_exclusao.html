@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir inversor — BVapp{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Excluir inversor</h1>
+  {% if impedimento %}
+    <p class="erro" role="alert">{{ impedimento }}</p>
+    <p>O inversor {{ inversor.numero_serie }} continua cadastrado.</p>
+    <a class="botao secundario" href="{% url 'ativos:inversor_detalhe' inversor.id %}">Voltar</a>
+  {% else %}
+    <p>Confirma a exclusão do inversor {{ inversor.numero_serie }} da marca {{ inversor.marca_nome }}?</p>
+    {% if inversor.historico %}
+      <p>O inversor possui histórico: ele será <strong>inativado</strong> e o histórico preservado.</p>
+    {% else %}
+      <p>Sem painéis nem histórico: o cadastro será <strong>removido definitivamente</strong>.</p>
+    {% endif %}
+    <form method="post" class="acoes">
+      {% csrf_token %}
+      <button type="submit" class="perigo">Confirmar exclusão</button>
+      <a class="botao secundario" href="{% url 'ativos:inversor_detalhe' inversor.id %}">Cancelar</a>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

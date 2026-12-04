@@ -1,6 +1,6 @@
 from django.urls import path
 
-from ativos.views import auditoria, marcas
+from ativos.views import auditoria, inversores, marcas
 
 app_name = "ativos"
 
@@ -10,5 +10,10 @@ urlpatterns = [
     path("marcas/<int:id_marca>/", marcas.detalhe, name="marca_detalhe"),
     path("marcas/<int:id_marca>/editar/", marcas.editar, name="marca_editar"),
     path("marcas/<int:id_marca>/excluir/", marcas.excluir, name="marca_excluir"),
+    path("inversores/", inversores.lista, name="inversores"),
+    path("inversores/novo/", inversores.novo, name="inversor_novo"),
+    path("inversores/<int:id_inversor>/", inversores.detalhe, name="inversor_detalhe"),
+    path("inversores/<int:id_inversor>/editar/", inversores.editar, name="inversor_editar"),
+    path("inversores/<int:id_inversor>/excluir/", inversores.excluir, name="inversor_excluir"),
     path("auditoria/", auditoria.lista, name="auditoria"),
 ]

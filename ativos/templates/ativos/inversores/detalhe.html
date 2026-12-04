@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ativos_extras %}
+{% block titulo %}{{ inversor.numero_serie }} — BVapp{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Detalhe do inversor</h1>
+  <h2>{{ inversor.numero_serie }}</h2>
+  <ul>
+    <li>Marca: {{ inversor.marca_nome }}</li>
+    <li>Modelo: {{ inversor.modelo }}</li>
+    <li>Fornecedor: {{ inversor.fornecedor }}</li>
+    <li>Usina: {{ inversor.usina }}</li>
+    <li>Operadora: {{ inversor.operadora }}</li>
+    <li>Potência nominal: {{ inversor.potencia_kw }} kW</li>
+    <li>Data de instalação: {{ inversor.data_instalacao|data_br }}</li>
+    <li>Situação: {{ inversor.situacao }}</li>
+    <li>Garantia de compra: {{ inversor.garantia_compra|default:"Não informado" }}</li>
+    <li>Garantia de instalação: {{ inversor.garantia_instalacao|default:"Não informado" }}</li>
+  </ul>
+  <h3>Painéis vinculados</h3>
+  {% if inversor.paineis %}<ul>{% for painel in inversor.paineis %}<li>{{ painel }}</li>{% endfor %}</ul>{% else %}<p>Nenhum painel vinculado.</p>{% endif %}
+  <h3>Histórico de geração e manutenção</h3>
+  {% if inversor.historico %}
+    <ul>{% for item in inversor.historico %}<li>{{ item.data|data_br }} — {{ item.tipo }}: {{ item.descricao }}</li>{% endfor %}</ul>
+  {% else %}<p>Sem histórico registrado.</p>{% endif %}
+  <div class="acoes">
+    <a class="botao" href="{% url 'ativos:inversor_editar' inversor.id %}">Editar</a>
+    <a class="botao perigo" href="{% url 'ativos:inversor_excluir' inversor.id %}">Excluir</a>
+    <a class="botao secundario" href="{% url 'ativos:inversores' %}">Voltar à consulta</a>
+  </div>
+</section>
+{% endblock %}
