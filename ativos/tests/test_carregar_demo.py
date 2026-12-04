@@ -10,6 +10,7 @@ from django.test import override_settings
 from ativos import repositorios
 from ativos.tests.base import TesteComDadosTemporarios
 from contas.usuarios import autenticar
+from nucleo.repositorio_json import RepositorioJSON
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
@@ -40,7 +41,7 @@ class CarregarDemoTest(TesteComDadosTemporarios):
     def test_rodar_de_novo_nao_duplica(self):
         self.carregar()
         self.carregar()
-        self.assertEqual(len([u for u in __import__("nucleo.repositorio_json", fromlist=["x"])
-                              .RepositorioJSON("usuarios.json").listar() if u["login"] == "admin"]), 1)
+        logins = [u["login"] for u in RepositorioJSON("usuarios.json").listar()]
+        self.assertEqual(logins.count("admin"), 1)
         series = [i["numero_serie"] for i in repositorios.inversores().listar()]
         self.assertEqual(len(series), len(set(series)))
