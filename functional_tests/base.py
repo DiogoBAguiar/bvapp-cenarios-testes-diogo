@@ -110,6 +110,45 @@ class FunctionalTest(StaticLiveServerTestCase):
         self.clicar("Entrar")
         self.esperar_texto("Sair")
 
+    def criar_marca(self, nome, **campos):
+        from ativos.servicos.marcas import criar_marca
+
+        dados = {
+            "nome": nome,
+            "tipo_identificacao": "Código de estudo",
+            "id_internacional": "ID-ESTUDO-A",
+            "situacao": "Ativo",
+            "email_suporte": "",
+            "site_oficial": "",
+            "telefone_suporte": "",
+        }
+        dados.update(campos)
+        return criar_marca(dados, usuario=None)
+
+    def vincular_inversor(self, marca_id, serie, situacao="Ativo"):
+        """Massa mínima: um equipamento que referencia a marca."""
+        from ativos import repositorios
+
+        return repositorios.inversores().adicionar(
+            {"numero_serie": serie, "marca_id": marca_id, "situacao": situacao}
+        )
+
+    def marca_no_arquivo(self, id_marca):
+        from ativos import repositorios
+
+        return repositorios.marcas().obter(id_marca)
+
+    def marcas_com_nome(self, nome):
+        from ativos import repositorios
+
+        return repositorios.marcas().filtrar(lambda m: m["nome"] == nome)
+
+    def inversor_por_serie(self, serie):
+        from ativos import repositorios
+
+        encontrados = repositorios.inversores().filtrar(lambda i: i["numero_serie"] == serie)
+        return encontrados[0] if encontrados else None
+
     def sair(self):
         self.clicar("Sair")
         self.esperar_texto("Entrar no BVapp")
