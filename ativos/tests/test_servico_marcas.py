@@ -1,0 +1,94 @@
+"""Testes unitários das regras de negócio de marcas (UCS002 e UCS004).
+
+Autor: Diogo Bruno Ferreira Martins de Aguiar
+"""
+from ativos import repositorios
+from ativos.servicos import marcas
+from ativos.tests.base import TesteComDadosTemporarios, dados_marca
+from contas.usuarios import Usuario
+
+ADMIN = Usuario("admin", "Administrador Estudo", "administrador")
+
+
+class CriarMarcaTest(TesteComDadosTemporarios):
+
+    def test_cria_e_grava_no_arquivo(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        self.assertEqual(repositorios.marcas().obter(criada["id"])["nome"], "Marca Estudo A")
+
+    def test_nome_repetido_e_recusado_sem_diferenciar_maiusculas(self):
+        marcas.criar_marca(dados_marca(), ADMIN)
+        with self.assertRaises(marcas.DadosInvalidos) as erro:
+            marcas.criar_marca(dados_marca(nome="marca estudo a"), ADMIN)
+        self.assertEqual(erro.exception.erros, {"nome": ["Já existe uma marca com este nome."]})
+        self.assertEqual(len(repositorios.marcas().listar()), 1)
+
+    def test_inclusao_vai_para_a_auditoria(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        registro = repositorios.auditoria().listar()[-1]
+        self.assertEqual(registro["acao"], "Inclusão")
+        self.assertEqual(registro["entidade"], "Marca")
+        self.assertEqual(registro["id_registro"], criada["id"])
+        self.assertEqual(registro["usuario"], "admin")
+
+
+class BuscarMarcasTest(TesteComDadosTemporarios):
+
+    def test_busca_por_parte_do_nome_em_ordem_alfabetica(self):
+        for nome in ("Zeta Solar", "Alfa Solar", "Beta Energia"):
+            marcas.criar_marca(dados_marca(nome=nome), ADMIN)
+        self.assertEqual([m["nome"] for m in marcas.buscar_marcas("solar")],
+                         ["Alfa Solar", "Zeta Solar"])
+
+    def test_busca_vazia_traz_todas(self):
+        marcas.criar_marca(dados_marca(nome="A"), ADMIN)
+        marcas.criar_marca(dados_marca(nome="B"), ADMIN)
+        self.assertEqual(len(marcas.buscar_marcas("")), 2)
+
+
+class AtualizarMarcaTest(TesteComDadosTemporarios):
+
+    def test_atualiza_e_audita_antes_e_depois(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        marcas.atualizar_marca(criada["id"], dados_marca(nome="Marca Estudo A Revisada"), ADMIN)
+        self.assertEqual(marcas.obter_marca(criada["id"])["nome"], "Marca Estudo A Revisada")
+        registro = repositorios.auditoria().listar()[-1]
+        self.assertEqual(registro["acao"], "Alteração")
+        self.assertEqual(registro["alteracoes"],
+                         {"nome": ["Marca Estudo A", "Marca Estudo A Revisada"]})
+
+    def test_manter_o_proprio_nome_nao_e_duplicidade(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        marcas.atualizar_marca(criada["id"], dados_marca(email_suporte="novo@example.invalid"), ADMIN)
+        self.assertEqual(marcas.obter_marca(criada["id"])["email_suporte"], "novo@example.invalid")
+
+    def test_renomear_para_nome_de_outra_marca_e_recusado(self):
+        marcas.criar_marca(dados_marca(nome="Outra"), ADMIN)
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        with self.assertRaises(marcas.DadosInvalidos):
+            marcas.atualizar_marca(criada["id"], dados_marca(nome="Outra"), ADMIN)
+
+    def test_marca_inexistente(self):
+        with self.assertRaises(marcas.MarcaNaoEncontrada):
+            marcas.obter_marca(999)
+
+
+class ExcluirMarcaTest(TesteComDadosTemporarios):
+
+    def test_sem_vinculo_remove_do_arquivo(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        self.assertEqual(marcas.excluir_marca(criada["id"], ADMIN), "removida")
+        self.assertIsNone(repositorios.marcas().obter(criada["id"]))
+
+    def test_com_vinculo_inativa_e_preserva_a_referencia(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        repositorios.inversores().adicionar({"numero_serie": "X", "marca_id": criada["id"]})
+        self.assertTrue(marcas.possui_vinculos(criada["id"]))
+        self.assertEqual(marcas.excluir_marca(criada["id"], ADMIN), "inativada")
+        self.assertEqual(marcas.obter_marca(criada["id"])["situacao"], "Inativo")
+        self.assertEqual(repositorios.inversores().listar()[0]["marca_id"], criada["id"])
+
+    def test_exclusao_vai_para_a_auditoria(self):
+        criada = marcas.criar_marca(dados_marca(), ADMIN)
+        marcas.excluir_marca(criada["id"], ADMIN)
+        self.assertEqual(repositorios.auditoria().listar()[-1]["acao"], "Exclusão")
