@@ -23,6 +23,11 @@
   {% if inversor.historico %}
     <ul>{% for item in inversor.historico %}<li>{{ item.data|data_br }} — {{ item.tipo }}: {{ item.descricao }}</li>{% endfor %}</ul>
   {% else %}<p>Sem histórico registrado.</p>{% endif %}
+  <form method="post" action="{% url 'ativos:inversor_historico' inversor.id %}" class="filtros" novalidate>
+    {% csrf_token %}
+    {{ form_historico.as_div }}
+    <button type="submit">Registrar histórico</button>
+  </form>
   <div class="acoes">
     <a class="botao" href="{% url 'ativos:inversor_editar' inversor.id %}">Editar</a>
     <a class="botao perigo" href="{% url 'ativos:inversor_excluir' inversor.id %}">Excluir</a>

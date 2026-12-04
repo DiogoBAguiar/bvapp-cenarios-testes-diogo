@@ -3,8 +3,9 @@ from datetime import date
 
 from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
-from ativos.formularios import InversorForm
+from ativos.formularios import HistoricoForm, InversorForm
 from ativos.servicos import inversores
 from ativos.views.comum import copiar_erros, obter_ou_404
 from contas.permissoes import requer_permissao
@@ -45,7 +46,20 @@ def novo(request):
 @requer_permissao("inversores.visualizar")
 def detalhe(request, id_inversor):
     return render(request, "ativos/inversores/detalhe.html",
-                  {"inversor": _inversor_ou_404(id_inversor)})
+                  {"inversor": _inversor_ou_404(id_inversor), "form_historico": HistoricoForm()})
+
+
+@require_POST
+@requer_permissao("inversores.editar")
+def registrar_historico(request, id_inversor):
+    _inversor_ou_404(id_inversor)
+    form = HistoricoForm(request.POST)
+    if form.is_valid():
+        inversores.registrar_historico(id_inversor, form.como_registro(), request.usuario)
+        messages.success(request, "Histórico registrado com sucesso")
+    else:
+        messages.error(request, "Informe data, tipo e descrição do histórico.")
+    return redirect("ativos:inversor_detalhe", id_inversor=id_inversor)
 
 
 @requer_permissao("inversores.editar")

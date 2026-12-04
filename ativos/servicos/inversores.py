@@ -111,3 +111,14 @@ def excluir_inversor(id_inversor: int, usuario) -> str:
     repositorios.inversores().remover(id_inversor)
     auditoria.registrar(usuario, "Inversor", inversor, "Exclusão", {"registro": ["existente", "removido"]})
     return "removido"
+
+
+def registrar_historico(id_inversor: int, item: dict, usuario) -> dict:
+    inversor = repositorios.inversores().obter(id_inversor)
+    if inversor is None:
+        raise InversorNaoEncontrado(id_inversor)
+    historico = [*inversor.get("historico", []), item]
+    atualizado = repositorios.inversores().atualizar(id_inversor, {"historico": historico})
+    auditoria.registrar(usuario, "Inversor", atualizado, "Registro de histórico",
+                        {"historico": ["", f"{item.get('tipo')}: {item.get('descricao')}"]})
+    return atualizado

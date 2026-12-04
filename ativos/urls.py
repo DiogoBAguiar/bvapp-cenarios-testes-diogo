@@ -15,5 +15,7 @@ urlpatterns = [
     path("inversores/<int:id_inversor>/", inversores.detalhe, name="inversor_detalhe"),
     path("inversores/<int:id_inversor>/editar/", inversores.editar, name="inversor_editar"),
     path("inversores/<int:id_inversor>/excluir/", inversores.excluir, name="inversor_excluir"),
+    path("inversores/<int:id_inversor>/historico/", inversores.registrar_historico,
+         name="inversor_historico"),
     path("auditoria/", auditoria.lista, name="auditoria"),
 ]

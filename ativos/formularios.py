@@ -60,3 +60,20 @@ class InversorForm(forms.Form):
             # [RN2] Na edição, o número de série é somente leitura.
             self.fields["numero_serie"].disabled = True
             self.fields["numero_serie"].widget.attrs["readonly"] = True
+
+
+class HistoricoForm(forms.Form):
+    """Registro de geração ou manutenção (massa de estudo do UCS003)."""
+
+    historico_data = forms.DateField(label="Data (dd/mm/aaaa)", input_formats=["%d/%m/%Y", "%Y-%m-%d"])
+    historico_tipo = forms.ChoiceField(
+        label="Tipo", choices=[("Geração", "Geração"), ("Manutenção", "Manutenção")]
+    )
+    historico_descricao = forms.CharField(label="Descrição", max_length=200)
+
+    def como_registro(self) -> dict:
+        return {
+            "data": self.cleaned_data["historico_data"].isoformat(),
+            "tipo": self.cleaned_data["historico_tipo"],
+            "descricao": self.cleaned_data["historico_descricao"],
+        }
