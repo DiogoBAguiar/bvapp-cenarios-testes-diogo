@@ -276,6 +276,15 @@ class FunctionalTest(StaticLiveServerTestCase):
         for texto in ausentes:
             self.assertNotIn(texto.encode("latin-1"), conteudo)
 
+    def assert_nenhum_download(self):
+        self.assertEqual(list(self.pasta_downloads.iterdir()), [], "nenhum arquivo deveria ser entregue")
+
+    def assert_recusado_sem_arquivo(self, endereco):
+        """Abre o endereço direto no navegador: recusa e nenhum arquivo."""
+        self.browser.get(endereco)
+        self.esperar_texto("Acesso negado")
+        self.assert_nenhum_download()
+
     def limpar_downloads(self):
         for arquivo in self.pasta_downloads.iterdir():
             arquivo.unlink()

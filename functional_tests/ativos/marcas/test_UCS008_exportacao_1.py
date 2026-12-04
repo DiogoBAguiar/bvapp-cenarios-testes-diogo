@@ -114,7 +114,7 @@ class ExportarConsultaDeFabricantesTest(MarcasFunctionalTest):
         self.esperar_texto("Nenhuma marca encontrada.")
         self.clicar("Exportar PDF")
         self.esperar_texto("Nenhuma marca atende aos filtros; nenhum arquivo foi gerado.")
-        self.assertEqual(list(self.pasta_downloads.iterdir()), [])
+        self.assert_nenhum_download()
 
 
 # 🟣 [RN1] FORMATOS OBRIGATÓRIOS

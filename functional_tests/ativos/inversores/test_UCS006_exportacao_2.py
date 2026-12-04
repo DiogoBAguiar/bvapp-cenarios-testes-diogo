@@ -65,7 +65,7 @@ class ExportarFichaDeInversorTest(InversoresFunctionalTest):
         # O sistema informa que o inversor está indisponível e não entrega a
         # ficha de outro registro.
         self.esperar_texto("O inversor solicitado não está mais disponível; nenhuma ficha foi gerada.")
-        self.assertEqual(list(self.pasta_downloads.iterdir()), [])
+        self.assert_nenhum_download()
 
     # 🟠 [A2] - INVERSOR DIFERENTE NO PDF
     # ---------------------------------------------------------------

@@ -51,12 +51,6 @@ class AutorizacaoEFalhaDaExportacaoDeFabricantesTest(FunctionalTest):
         self.sair()
         return coletiva, ficha
 
-    def assert_recusado_sem_arquivo(self, endereco):
-        # [RN2] Recusa sem arquivo.
-        self.browser.get(endereco)
-        self.esperar_texto("Acesso negado")
-        self.assertEqual(list(self.pasta_downloads.iterdir()), [])
-
     # 🟢 [FP] - FLUXO PRINCIPAL
     # ---------------------------------------------------------------
     def test_fp_exportacao_mostra_andamento_e_entrega_os_arquivos(self):
@@ -127,7 +121,7 @@ class AutorizacaoEFalhaDaExportacaoDeFabricantesTest(FunctionalTest):
         # O sistema informa a falha e não entrega o conteúdo do erro como
         # relatório. [RN4]
         self.esperar_texto(FALHA)
-        self.assertEqual(list(self.pasta_downloads.iterdir()), [])
+        self.assert_nenhum_download()
 
     # 🟠 [A4] - FALHA NA FICHA INDIVIDUAL
     # ---------------------------------------------------------------
@@ -142,7 +136,7 @@ class AutorizacaoEFalhaDaExportacaoDeFabricantesTest(FunctionalTest):
         # O sistema informa a falha e não apresenta o erro como ficha. [RN4]
         self.esperar_texto(FALHA)
         self.assertIn("Detalhe", self.texto_da_pagina())
-        self.assertEqual(list(self.pasta_downloads.iterdir()), [])
+        self.assert_nenhum_download()
 
     # 🟠 [A5] - OPÇÕES NA INTERFACE
     # ---------------------------------------------------------------
