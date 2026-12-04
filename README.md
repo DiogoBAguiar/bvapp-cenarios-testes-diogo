@@ -24,7 +24,7 @@ Django **por TDD**, com 11 cenários de teste automatizados.
 
 ## Como rodar (Windows, laboratório)
 
-Requisitos: Python 3.12 ou mais novo e Google Chrome (os testes funcionais abrem o Chrome).
+Requisitos: Python 3.10 ou mais novo e Google Chrome (os testes funcionais abrem o Chrome).
 Se o Windows reclamar de caminho longo ao instalar, clone numa pasta curta (ex.: `C:vapp`).
 
 ```powershell
