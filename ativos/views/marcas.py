@@ -1,7 +1,6 @@
 """Telas do cadastro de marcas (fabricantes)."""
 from django.contrib import messages
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
 
 from ativos.formularios import MarcaForm
 from ativos.servicos import marcas

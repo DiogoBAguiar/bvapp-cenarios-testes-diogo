@@ -58,11 +58,16 @@ def _com_nome_da_marca(inversor: dict) -> dict:
     return {**inversor, "marca_nome": marca["nome"] if marca else "Marca removida"}
 
 
-def obter_inversor(id_inversor: int) -> dict:
+def _registro(id_inversor: int) -> dict:
+    """Cópia do registro gravado, sem campos derivados."""
     inversor = repositorios.inversores().obter(id_inversor)
     if inversor is None:
         raise InversorNaoEncontrado(id_inversor)
-    return _com_nome_da_marca(inversor)
+    return dict(inversor)
+
+
+def obter_inversor(id_inversor: int) -> dict:
+    return _com_nome_da_marca(_registro(id_inversor))
 
 
 def buscar_inversores(filtros: dict | None = None) -> list[dict]:
@@ -81,10 +86,7 @@ def criar_inversor(dados: dict, usuario) -> dict:
 
 
 def atualizar_inversor(id_inversor: int, dados: dict, usuario) -> dict:
-    antes = repositorios.inversores().obter(id_inversor)
-    if antes is None:
-        raise InversorNaoEncontrado(id_inversor)
-    antes = dict(antes)
+    antes = _registro(id_inversor)
     dados = _preparar({**dados, "numero_serie": antes["numero_serie"]})  # [RN2]
     depois = repositorios.inversores().atualizar(id_inversor, dados)
     auditoria.registrar(usuario, "Inversor", depois, "Alteração", auditoria.diferencas(antes, depois))
@@ -114,10 +116,7 @@ def excluir_inversor(id_inversor: int, usuario) -> str:
 
 
 def registrar_historico(id_inversor: int, item: dict, usuario) -> dict:
-    inversor = repositorios.inversores().obter(id_inversor)
-    if inversor is None:
-        raise InversorNaoEncontrado(id_inversor)
-    historico = [*inversor.get("historico", []), item]
+    historico = [*_registro(id_inversor).get("historico", []), item]
     atualizado = repositorios.inversores().atualizar(id_inversor, {"historico": historico})
     auditoria.registrar(usuario, "Inversor", atualizado, "Registro de histórico",
                         {"historico": ["", f"{item.get('tipo')}: {item.get('descricao')}"]})
