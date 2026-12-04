@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load permissoes %}
 {% block conteudo %}
 <section class="cartao">
   <h1>Módulo de Ativos</h1>
   <p>Olá, {{ request.usuario.nome }}. Escolha um cadastro:</p>
   <ul class="atalhos">
-    <li><a href="/marcas/">Marcas (fabricantes)</a></li>
-    <li><a href="/inversores/">Inversores</a></li>
+    {% if request.usuario|pode:"marcas.listar" %}<li><a href="/marcas/">Marcas (fabricantes)</a></li>{% endif %}
+    {% if request.usuario|pode:"inversores.listar" %}<li><a href="/inversores/">Inversores</a></li>{% endif %}
   </ul>
 </section>
 {% endblock %}

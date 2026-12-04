@@ -31,3 +31,8 @@ def requer_permissao(permissao: str | None = None):
         return protegida
 
     return decorador
+
+
+def requer_login(view):
+    """Exige apenas sessão iniciada, sem permissão específica."""
+    return requer_permissao()(view)
