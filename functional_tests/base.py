@@ -218,6 +218,22 @@ class FunctionalTest(StaticLiveServerTestCase):
     def texto_da_pagina(self):
         return self.browser.find_element(By.TAG_NAME, "body").text
 
+    def enviar_diretamente(self, caminho, dados, metodo="POST"):
+        """Envia a solicitação pelo navegador sem usar os botões da tela.
+
+        Usa a sessão e o token CSRF do navegador; devolve o código HTTP
+        (0 quando a resposta é um redirecionamento não seguido).
+        """
+        script = """
+            const [caminho, dados, metodo, pronto] = arguments;
+            const cookie = document.cookie.split('; ').find(c => c.startsWith('csrftoken='));
+            const token = cookie ? cookie.split('=')[1] : '';
+            const opcoes = {method: metodo, redirect: 'manual', headers: {'X-CSRFToken': token}};
+            if (metodo === 'POST') { opcoes.body = new URLSearchParams(dados); }
+            fetch(caminho, opcoes).then(r => pronto(r.status)).catch(e => pronto('falha: ' + e));
+        """
+        return self.browser.execute_async_script(script, caminho, dados, metodo)
+
     # ---- downloads -------------------------------------------------------
 
     @esperar
