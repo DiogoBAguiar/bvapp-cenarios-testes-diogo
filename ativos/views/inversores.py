@@ -5,10 +5,12 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from ativos import exportacao, repositorios
+from ativos import repositorios
 from ativos.formularios import SITUACOES, HistoricoForm, InversorForm
 from ativos.servicos import inversores
-from ativos.views.comum import copiar_erros, exportar_consulta, obter_ou_404, paginar
+from ativos.views.comum import (
+    copiar_erros, exportar_consulta, exportar_ficha, obter_ou_404, paginar,
+)
 from contas.permissoes import requer_permissao
 
 MENSAGEM_EXCLUSAO = "Inversor removido/inativado com sucesso"
@@ -77,14 +79,11 @@ def detalhe(request, id_inversor):
 @requer_permissao("inversores.visualizar")
 def ficha(request, id_inversor):
     """Ficha individual em PDF do inversor selecionado (UCS006)."""
-    try:
-        inversor = inversores.obter_inversor(id_inversor)
-    except inversores.InversorNaoEncontrado:
-        messages.error(request, "O inversor solicitado não está mais disponível; nenhuma ficha foi gerada.")
-        return redirect("ativos:inversores")
-    conteudo = exportacao.gerar_ficha_pdf(f"Ficha do inversor {inversor['numero_serie']}",
-                                          inversores.campos_da_ficha(inversor))
-    return exportacao.resposta_de_arquivo(conteudo, f"ficha-inversor-{inversor['numero_serie']}.pdf")
+    return exportar_ficha(
+        request, inversores.ficha, id_inversor, excecao=inversores.InversorNaoEncontrado,
+        nome_arquivo=f"ficha-inversor-{id_inversor}.pdf", url_lista="ativos:inversores",
+        indisponivel="O inversor solicitado não está mais disponível; nenhuma ficha foi gerada.",
+    )
 
 
 @require_POST

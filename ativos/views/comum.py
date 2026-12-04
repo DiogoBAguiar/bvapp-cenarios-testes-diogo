@@ -48,3 +48,13 @@ def exportar_consulta(request, formato, encontrados, *, tabela, nome, titulo, ur
     conteudo = exportacao.gerar_pdf(titulo, colunas, linhas,
                                     subtitulo=f"{len(linhas)} registros exportados")
     return exportacao.resposta_de_arquivo(conteudo, f"{nome}.pdf")
+
+
+def exportar_ficha(request, obter_ficha, id_registro, *, excecao, nome_arquivo, url_lista, indisponivel):
+    """Ficha individual em PDF de qualquer cadastro; registro ausente não gera arquivo."""
+    try:
+        titulo, campos, tabela = obter_ficha(id_registro)
+    except excecao:
+        messages.error(request, indisponivel)
+        return redirect(url_lista)
+    return exportacao.resposta_de_arquivo(exportacao.gerar_ficha_pdf(titulo, campos, tabela), nome_arquivo)

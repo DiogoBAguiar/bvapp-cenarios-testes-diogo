@@ -165,6 +165,12 @@ def campos_da_ficha(inversor: dict) -> list[tuple[str, str]]:
     ]
 
 
+def ficha(id_inversor: int):
+    """Título, campos e tabela (nenhuma) da ficha individual do inversor."""
+    inversor = obter_inversor(id_inversor)
+    return f"Ficha do inversor {inversor['numero_serie']}", campos_da_ficha(inversor), None
+
+
 def impedimento_de_exclusao(inversor: dict) -> str | None:
     if inversor.get("paineis"):
         return "Exclusão não permitida: o inversor possui painéis vinculados."

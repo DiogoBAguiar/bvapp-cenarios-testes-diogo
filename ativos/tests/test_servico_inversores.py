@@ -182,3 +182,9 @@ class FichaDoInversorTest(InversorTestBase):
         self.assertEqual(campos["Potência nominal"], "8 kW")
         self.assertEqual(campos["Data de instalação"], "01/10/2026")
         self.assertEqual(campos["Garantia de instalação"], "Não informado")
+
+    def test_ficha_tem_titulo_e_nenhuma_tabela(self):
+        criado = self.criar()
+        titulo, campos, tabela = inversores.ficha(criado["id"])
+        self.assertEqual(titulo, "Ficha do inversor INV-ESTUDO-001")
+        self.assertIsNone(tabela)

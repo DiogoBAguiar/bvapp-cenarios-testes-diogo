@@ -2,10 +2,11 @@
 from django.contrib import messages
 from django.shortcuts import redirect, render
 
-from ativos import exportacao
 from ativos.formularios import MarcaForm
 from ativos.servicos import marcas
-from ativos.views.comum import copiar_erros, exportar_consulta, obter_ou_404, paginar
+from ativos.views.comum import (
+    copiar_erros, exportar_consulta, exportar_ficha, obter_ou_404, paginar,
+)
 from contas.permissoes import requer_permissao
 
 
@@ -64,14 +65,11 @@ def detalhe(request, id_marca):
 @requer_permissao("marcas.visualizar")
 def ficha(request, id_marca):
     """Ficha individual em PDF da marca selecionada (UCS009)."""
-    try:
-        campos, tabela = marcas.ficha(id_marca)
-    except marcas.MarcaNaoEncontrada:
-        messages.error(request, "A marca solicitada não está mais disponível; nenhuma ficha foi gerada.")
-        return redirect("ativos:marcas")
-    nome = dict(campos)["Nome"]
-    conteudo = exportacao.gerar_ficha_pdf(f"Ficha do fabricante {nome}", campos, tabela)
-    return exportacao.resposta_de_arquivo(conteudo, f"ficha-marca-{id_marca}.pdf")
+    return exportar_ficha(
+        request, marcas.ficha, id_marca, excecao=marcas.MarcaNaoEncontrada,
+        nome_arquivo=f"ficha-marca-{id_marca}.pdf", url_lista="ativos:marcas",
+        indisponivel="A marca solicitada não está mais disponível; nenhuma ficha foi gerada.",
+    )
 
 
 @requer_permissao("marcas.editar")

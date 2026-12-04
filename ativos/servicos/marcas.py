@@ -110,7 +110,7 @@ def excluir_marca(id_marca: int, usuario) -> str:
 
 
 def ficha(id_marca: int):
-    """Campos da ficha (UCS009) e a tabela dos equipamentos ativos vinculados."""
+    """Título, campos e tabela dos equipamentos ativos da ficha (UCS009)."""
     marca = obter_marca(id_marca)
     campos = [
         ("Nome", marca["nome"]),
@@ -123,4 +123,5 @@ def ficha(id_marca: int):
     ]
     linhas = [[i["numero_serie"], "Inversor", i["situacao"]]
               for i in equipamentos_vinculados(id_marca, somente_ativos=True)]
-    return campos, ("Equipamentos ativos vinculados", ["Série", "Tipo", "Situação"], linhas)
+    tabela = ("Equipamentos ativos vinculados", ["Série", "Tipo", "Situação"], linhas)
+    return f"Ficha do fabricante {marca['nome']}", campos, tabela
