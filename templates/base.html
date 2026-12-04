@@ -28,9 +28,11 @@
         {% for mensagem in messages %}<li class="{{ mensagem.tags }}" role="status">{{ mensagem }}</li>{% endfor %}
       </ul>
     {% endif %}
+    <p id="status-exportacao" class="mensagens" role="status" aria-live="polite"></p>
     {% block conteudo %}{% endblock %}
   </main>
   <footer class="rodape">Mini projeto de VV&amp;T — Diogo Bruno Ferreira Martins de Aguiar</footer>
+  <script src="{% static 'js/exportacao.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

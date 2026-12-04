@@ -33,28 +33,48 @@ def paginar(request, lista):
     return pagina, parametros.urlencode()
 
 
+def _filtros_sem_token(request) -> str:
+    parametros = request.GET.copy()
+    parametros.pop("token", None)
+    return parametros.urlencode()
+
+
 def exportar_consulta(request, formato, encontrados, *, tabela, nome, titulo, url_lista, vazio):
     """Responde a exportação coletiva de qualquer cadastro.
 
-    ``tabela`` converte a lista em (colunas, linhas); consulta vazia não gera
-    arquivo e volta para a lista com os mesmos filtros.
+    ``tabela`` converte a lista em (colunas, linhas); consulta vazia ou falha
+    não geram arquivo e voltam para a lista com os mesmos filtros.
     """
+    voltar = redirect(f"{reverse(url_lista)}?{_filtros_sem_token(request)}")
     if not encontrados:
         messages.info(request, vazio)
-        return redirect(f"{reverse(url_lista)}?{request.GET.urlencode()}")
+        return voltar
     colunas, linhas = tabela(encontrados)
-    if formato == "csv":
-        return exportacao.resposta_de_arquivo(exportacao.gerar_csv(colunas, linhas), f"{nome}.csv")
-    conteudo = exportacao.gerar_pdf(titulo, colunas, linhas,
-                                    subtitulo=f"{len(linhas)} registros exportados")
-    return exportacao.resposta_de_arquivo(conteudo, f"{nome}.pdf")
+    try:
+        if formato == "csv":
+            conteudo, arquivo = exportacao.gerar_csv(colunas, linhas), f"{nome}.csv"
+        else:
+            conteudo = exportacao.gerar_pdf(titulo, colunas, linhas,
+                                            subtitulo=f"{len(linhas)} registros exportados")
+            arquivo = f"{nome}.pdf"
+    except exportacao.ExportacaoFalhou:
+        messages.error(request, exportacao.MENSAGEM_FALHA)
+        return voltar
+    return exportacao.resposta_de_arquivo(conteudo, arquivo, token=request.GET.get("token"))
 
 
-def exportar_ficha(request, obter_ficha, id_registro, *, excecao, nome_arquivo, url_lista, indisponivel):
-    """Ficha individual em PDF de qualquer cadastro; registro ausente não gera arquivo."""
+def exportar_ficha(request, obter_ficha, id_registro, *, excecao, nome_arquivo, url_lista,
+                   url_detalhe, indisponivel):
+    """Ficha individual em PDF de qualquer cadastro; registro ausente ou falha
+    não geram arquivo."""
     try:
         titulo, campos, tabela = obter_ficha(id_registro)
     except excecao:
         messages.error(request, indisponivel)
         return redirect(url_lista)
-    return exportacao.resposta_de_arquivo(exportacao.gerar_ficha_pdf(titulo, campos, tabela), nome_arquivo)
+    try:
+        conteudo = exportacao.gerar_ficha_pdf(titulo, campos, tabela)
+    except exportacao.ExportacaoFalhou:
+        messages.error(request, exportacao.MENSAGEM_FALHA)
+        return redirect(url_detalhe, id_registro)
+    return exportacao.resposta_de_arquivo(conteudo, nome_arquivo, token=request.GET.get("token"))

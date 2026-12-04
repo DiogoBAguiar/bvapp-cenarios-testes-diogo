@@ -37,7 +37,7 @@
   <tbody>
   {% for inversor in pagina %}
     <tr>
-      <td><a href="{% url 'ativos:inversor_detalhe' inversor.id %}">{{ inversor.numero_serie }}</a></td>
+      <td>{% if request.usuario|pode:"inversores.visualizar" %}<a href="{% url 'ativos:inversor_detalhe' inversor.id %}">{{ inversor.numero_serie }}</a>{% else %}{{ inversor.numero_serie }}{% endif %}</td>
       <td>{{ inversor.marca_nome }}</td>
       <td>{{ inversor.modelo }}</td>
       <td>{{ inversor.potencia_kw }} kW</td>

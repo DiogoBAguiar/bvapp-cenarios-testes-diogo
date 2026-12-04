@@ -68,7 +68,7 @@ def ficha(request, id_marca):
     return exportar_ficha(
         request, marcas.ficha, id_marca, excecao=marcas.MarcaNaoEncontrada,
         nome_arquivo=f"ficha-marca-{id_marca}.pdf", url_lista="ativos:marcas",
-        indisponivel="A marca solicitada não está mais disponível; nenhuma ficha foi gerada.",
+        url_detalhe="ativos:marca_detalhe", indisponivel="A marca solicitada não está mais disponível; nenhuma ficha foi gerada.",
     )
 
 

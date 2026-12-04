@@ -67,5 +67,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+# Prepara uma falha na geração de arquivos (UCS007/UCS010 [A3][A4]).
+BVAPP_SIMULAR_FALHA_EXPORTACAO = os.environ.get("BVAPP_SIMULAR_FALHA_EXPORTACAO") == "1"
+
 # Pasta dos arquivos JSON (marcas, inversores, usuários e auditoria).
 BVAPP_DADOS_DIR = Path(os.environ.get("BVAPP_DADOS_DIR", BASE_DIR / "dados"))

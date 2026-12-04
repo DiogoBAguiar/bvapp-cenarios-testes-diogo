@@ -82,7 +82,7 @@ def ficha(request, id_inversor):
     return exportar_ficha(
         request, inversores.ficha, id_inversor, excecao=inversores.InversorNaoEncontrado,
         nome_arquivo=f"ficha-inversor-{id_inversor}.pdf", url_lista="ativos:inversores",
-        indisponivel="O inversor solicitado não está mais disponível; nenhuma ficha foi gerada.",
+        url_detalhe="ativos:inversor_detalhe", indisponivel="O inversor solicitado não está mais disponível; nenhuma ficha foi gerada.",
     )
 
 

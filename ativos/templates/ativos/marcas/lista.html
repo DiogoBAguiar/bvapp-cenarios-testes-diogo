@@ -17,7 +17,7 @@
   <tbody>
   {% for marca in pagina %}
     <tr>
-      <td><a href="{% url 'ativos:marca_detalhe' marca.id %}">{{ marca.nome }}</a></td>
+      <td>{% if request.usuario|pode:"marcas.visualizar" %}<a href="{% url 'ativos:marca_detalhe' marca.id %}">{{ marca.nome }}</a>{% else %}{{ marca.nome }}{% endif %}</td>
       <td>{{ marca.id_internacional }}</td>
       <td>{{ marca.email_suporte|default:"Não informado" }}</td>
       <td>{{ marca.situacao }}</td>

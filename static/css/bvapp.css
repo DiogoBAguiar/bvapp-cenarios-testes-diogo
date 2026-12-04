@@ -28,3 +28,4 @@ th, td { padding: .45rem .6rem; border-bottom: 1px solid #dde2e7; text-align: le
 .filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .5rem 1rem; align-items: end; }
 .rodape { text-align: center; color: #6b7785; font-size: .85rem; padding: 2rem 0; }
 .errorlist { color: var(--erro); padding-left: 1rem; }
+#status-exportacao:empty { display: none; }
