@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static permissoes %}<!DOCTYPE html>
 <html lang="pt-br">
 <head>
   <meta charset="utf-8">
@@ -12,9 +12,9 @@
     {% if request.usuario %}
       <nav class="menu">
         <a href="/">Início</a>
-        <a href="/marcas/">Marcas</a>
-        <a href="/inversores/">Inversores</a>
-        {% if request.usuario.perfil == "administrador" %}<a href="/auditoria/">Auditoria</a>{% endif %}
+        {% if request.usuario|pode:"marcas.listar" %}<a href="/marcas/">Marcas</a>{% endif %}
+        {% if request.usuario|pode:"inversores.listar" %}<a href="/inversores/">Inversores</a>{% endif %}
+        {% if request.usuario|pode:"auditoria.listar" %}<a href="/auditoria/">Auditoria</a>{% endif %}
       </nav>
       <div class="sessao">
         <span>{{ request.usuario.nome }} <small>({{ request.usuario.nome_perfil }})</small></span>

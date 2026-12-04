@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ativos_extras %}
+{% load ativos_extras permissoes %}
 {% block titulo %}{{ inversor.numero_serie }} — BVapp{% endblock %}
 {% block conteudo %}
 <section class="cartao">
@@ -23,14 +23,16 @@
   {% if inversor.historico %}
     <ul>{% for item in inversor.historico %}<li>{{ item.data|data_br }} — {{ item.tipo }}: {{ item.descricao }}</li>{% endfor %}</ul>
   {% else %}<p>Sem histórico registrado.</p>{% endif %}
+  {% if request.usuario|pode:"inversores.editar" %}
   <form method="post" action="{% url 'ativos:inversor_historico' inversor.id %}" class="filtros" novalidate>
     {% csrf_token %}
     {{ form_historico.as_div }}
     <button type="submit">Registrar histórico</button>
   </form>
+  {% endif %}
   <div class="acoes">
-    <a class="botao" href="{% url 'ativos:inversor_editar' inversor.id %}">Editar</a>
-    <a class="botao perigo" href="{% url 'ativos:inversor_excluir' inversor.id %}">Excluir</a>
+    {% if request.usuario|pode:"inversores.editar" %}<a class="botao" href="{% url 'ativos:inversor_editar' inversor.id %}">Editar</a>{% endif %}
+    {% if request.usuario|pode:"inversores.excluir" %}<a class="botao perigo" href="{% url 'ativos:inversor_excluir' inversor.id %}">Excluir</a>{% endif %}
     <a class="botao secundario" href="{% url 'ativos:inversores' %}">Voltar à consulta</a>
   </div>
 </section>

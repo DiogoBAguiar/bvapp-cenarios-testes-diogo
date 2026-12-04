@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load permissoes %}
 {% block titulo %}Marcas — BVapp{% endblock %}
 {% block conteudo %}
 <h1>Marcas cadastradas</h1>
 <form method="get" class="acoes">
   <input name="q" value="{{ termo }}" placeholder="Nome da marca" aria-label="Buscar marca">
   <button type="submit">Pesquisar</button>
-  <a class="botao secundario" href="{% url 'ativos:marca_nova' %}">Nova marca</a>
+  {% if request.usuario|pode:"marcas.criar" %}<a class="botao secundario" href="{% url 'ativos:marca_nova' %}">Nova marca</a>{% endif %}
 </form>
 <table>
   <thead><tr><th>Nome</th><th>ID internacional</th><th>E-mail de suporte</th><th>Situação</th></tr></thead>

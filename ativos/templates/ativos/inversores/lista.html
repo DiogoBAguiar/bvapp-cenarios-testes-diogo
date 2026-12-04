@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load ativos_extras %}
+{% load ativos_extras permissoes %}
 {% block titulo %}Inversores — BVapp{% endblock %}
 {% block conteudo %}
 <h1>Inversores cadastrados</h1>
 <form method="get" class="acoes">
   <input name="serie" value="{{ filtros.serie }}" placeholder="Número de série" aria-label="Número de série">
   <button type="submit">Pesquisar</button>
-  <a class="botao secundario" href="{% url 'ativos:inversor_novo' %}">Novo inversor</a>
+  {% if request.usuario|pode:"inversores.criar" %}<a class="botao secundario" href="{% url 'ativos:inversor_novo' %}">Novo inversor</a>{% endif %}
 </form>
 <table>
   <thead><tr><th>Série</th><th>Marca</th><th>Modelo</th><th>Potência</th><th>Instalação</th><th>Situação</th></tr></thead>

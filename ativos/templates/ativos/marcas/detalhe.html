@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load permissoes %}
 {% block titulo %}{{ marca.nome }} — BVapp{% endblock %}
 {% block conteudo %}
 <section class="cartao">
@@ -24,8 +25,8 @@
     </table>
   {% endif %}
   <div class="acoes">
-    <a class="botao" href="{% url 'ativos:marca_editar' marca.id %}">Editar</a>
-    <a class="botao perigo" href="{% url 'ativos:marca_excluir' marca.id %}">Excluir</a>
+    {% if request.usuario|pode:"marcas.editar" %}<a class="botao" href="{% url 'ativos:marca_editar' marca.id %}">Editar</a>{% endif %}
+    {% if request.usuario|pode:"marcas.excluir" %}<a class="botao perigo" href="{% url 'ativos:marca_excluir' marca.id %}">Excluir</a>{% endif %}
     <a class="botao secundario" href="{% url 'ativos:marcas' %}">Voltar à consulta</a>
   </div>
 </section>
