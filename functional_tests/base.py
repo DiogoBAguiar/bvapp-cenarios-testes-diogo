@@ -133,6 +133,41 @@ class FunctionalTest(StaticLiveServerTestCase):
             {"numero_serie": serie, "marca_id": marca_id, "situacao": situacao}
         )
 
+    def criar_inversor(self, serie, marca_id, **campos):
+        from ativos.servicos.inversores import criar_inversor
+
+        dados = {
+            "numero_serie": serie,
+            "marca_id": marca_id,
+            "modelo": "Modelo Estudo A",
+            "fornecedor": "Fornecedor Estudo A",
+            "usina": "Usina Estudo A",
+            "operadora": "Operadora Estudo A",
+            "potencia_kw": "5",
+            "data_instalacao": "2026-10-01",
+            "situacao": "Ativo",
+            "garantia_compra": "",
+            "garantia_instalacao": "",
+        }
+        extras = {chave: campos.pop(chave) for chave in ("paineis", "historico") if chave in campos}
+        dados.update(campos)
+        inversor = criar_inversor(dados, usuario=None)
+        if extras:
+            from ativos import repositorios
+
+            inversor = repositorios.inversores().atualizar(inversor["id"], extras)
+        return inversor
+
+    def inversor_no_arquivo(self, id_inversor):
+        from ativos import repositorios
+
+        return repositorios.inversores().obter(id_inversor)
+
+    def inversores_com_serie(self, serie):
+        from ativos import repositorios
+
+        return repositorios.inversores().filtrar(lambda i: i["numero_serie"] == serie)
+
     def marca_no_arquivo(self, id_marca):
         from ativos import repositorios
 
