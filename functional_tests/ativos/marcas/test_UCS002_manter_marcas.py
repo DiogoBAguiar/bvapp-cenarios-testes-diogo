@@ -17,37 +17,12 @@ Autor: Diogo Bruno Ferreira Martins de Aguiar
 '''
 from selenium.webdriver.common.by import By
 
-from functional_tests.base import FunctionalTest
+from functional_tests.ativos.marcas.base import MarcasFunctionalTest
 
 
-class ManterMarcasTest(FunctionalTest):
+class ManterMarcasTest(MarcasFunctionalTest):
 
-    def setUp(self):
-        super().setUp()
-        self.criar_usuario("admin", "Administrador Estudo", "administrador")
-        self.entrar_como("admin")
-
-    # 🟠 [A1] - BUSCAR MARCA
-    # ---------------------------------------------------------------
-    def buscar_marca(self, termo):
-        # O administrador acessa a página de consulta de marcas.
-        self.abrir("/marcas/")
-
-        # O sistema exibe a lista de marcas cadastradas.
-        self.esperar_texto("Marcas cadastradas")
-
-        # O administrador digita o termo no campo de busca e seleciona
-        # 'Pesquisar'.
-        self.preencher("q", termo)
-        self.clicar("Pesquisar")
-
-        # O sistema exibe as marcas que correspondem ao termo digitado.
-        return self.esperar_texto(termo)
-
-    def abrir_marca(self, nome):
-        self.buscar_marca(nome)
-        self.browser.find_element(By.LINK_TEXT, nome).click()
-        self.esperar_texto("Detalhe da marca")
+    # [A1] - BUSCAR MARCA: passos em functional_tests/ativos/marcas/base.py
 
     # 🟢 [FP] - FLUXO PRINCIPAL
     # ---------------------------------------------------------------
@@ -66,11 +41,7 @@ class ManterMarcasTest(FunctionalTest):
         # internacional 'ID-ESTUDO-A', situação 'Ativo' e e-mail
         # 'suporte@example.invalid'. Ele deixa site e telefone em branco, porque
         # são opcionais.
-        self.preencher("nome", "Marca Estudo A")
-        self.preencher("tipo_identificacao", "Código de estudo")
-        self.preencher("id_internacional", "ID-ESTUDO-A")
-        self.campo("situacao").send_keys("Ativo")
-        self.preencher("email_suporte", "suporte@example.invalid")
+        self.preencher_marca("Marca Estudo A", "ID-ESTUDO-A", "suporte@example.invalid")
 
         # Ao concluir o cadastro, ele seleciona a opção "Salvar". [A4]
         self.clicar("Salvar")
@@ -81,13 +52,10 @@ class ManterMarcasTest(FunctionalTest):
         self.esperar_texto("Marca cadastrada com sucesso")
 
         # O administrador executa [A1].
-        self.buscar_marca("Marca Estudo A")
-
         # O administrador abre o detalhe da marca e confere nome e e-mail. Os
         # contatos não informados aparecem como "Não informado" (a validar).
         # [A2][A3]
-        self.browser.find_element(By.LINK_TEXT, "Marca Estudo A").click()
-        pagina = self.esperar_texto("Detalhe da marca")
+        pagina = self.abrir_marca("Marca Estudo A")
         self.assertIn("Marca Estudo A", pagina)
         self.assertIn("suporte@example.invalid", pagina)
         self.assertIn("Site oficial: Não informado", pagina)

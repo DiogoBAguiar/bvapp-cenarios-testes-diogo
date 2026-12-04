@@ -17,33 +17,15 @@ Ator:
 
 Autor: Diogo Bruno Ferreira Martins de Aguiar
 '''
-from selenium.webdriver.common.by import By
-
-from functional_tests.base import FunctionalTest
+from functional_tests.ativos.marcas.base import MarcasFunctionalTest
 
 NOME = "Marca Estudo Cancelamento"
 
 
-class ManterFabricanteComCancelamentoTest(FunctionalTest):
+class ManterFabricanteComCancelamentoTest(MarcasFunctionalTest):
 
-    def setUp(self):
-        super().setUp()
-        self.criar_usuario("admin", "Administrador Estudo", "administrador")
-        self.entrar_como("admin")
-
-    # 🟠 [A1] - BUSCAR FABRICANTE
-    # ---------------------------------------------------------------
-    def buscar_fabricante(self):
-        # O administrador acessa a página de consulta de marcas.
-        self.abrir("/marcas/")
-        # O sistema exibe a lista de marcas cadastradas.
-        self.esperar_texto("Marcas cadastradas")
-        # O administrador digita 'Marca Estudo Cancelamento' no campo de busca e
-        # seleciona 'Pesquisar'.
-        self.preencher("q", NOME)
-        self.clicar("Pesquisar")
-        # O sistema exibe as marcas que correspondem ao termo digitado.
-        return self.esperar_texto(NOME)
+    # [A1] - BUSCAR FABRICANTE: passos em functional_tests/ativos/marcas/base.py,
+    # com o termo 'Marca Estudo Cancelamento'.
 
     def email_gravado(self):
         return self.marcas_com_nome(NOME)[0]["email_suporte"]
@@ -55,11 +37,7 @@ class ManterFabricanteComCancelamentoTest(FunctionalTest):
         # 'Marca Estudo Cancelamento', identificação internacional, situação
         # 'Ativo' e e-mail de suporte 'suporte@example.invalid'.
         self.abrir("/marcas/nova/")
-        self.preencher("nome", NOME)
-        self.preencher("tipo_identificacao", "Código de estudo")
-        self.preencher("id_internacional", "ID-ESTUDO-CANC")
-        self.campo("situacao").send_keys("Ativo")
-        self.preencher("email_suporte", "suporte@example.invalid")
+        self.preencher_marca(NOME, "ID-ESTUDO-CANC", "suporte@example.invalid")
 
         # Ele seleciona a opção "Salvar". [A2]
         self.clicar("Salvar")
@@ -69,9 +47,7 @@ class ManterFabricanteComCancelamentoTest(FunctionalTest):
 
         # O administrador executa [A1], abre o detalhe e confere identificação e
         # contato.
-        self.buscar_fabricante()
-        self.browser.find_element(By.LINK_TEXT, NOME).click()
-        pagina = self.esperar_texto("Detalhe da marca")
+        pagina = self.abrir_marca(NOME)
         self.assertIn("ID-ESTUDO-CANC", pagina)
         self.assertIn("suporte@example.invalid", pagina)
 
@@ -117,9 +93,7 @@ class ManterFabricanteComCancelamentoTest(FunctionalTest):
         # executa [A1], seleciona o fabricante e a opção 'Excluir'.
         marca = self.marcas_com_nome(NOME)[0]
         self.vincular_inversor(marca["id"], "INV-ESTUDO-CANC-001")
-        self.buscar_fabricante()
-        self.browser.find_element(By.LINK_TEXT, NOME).click()
-        self.esperar_texto("Detalhe da marca")
+        self.abrir_marca(NOME)
         self.clicar("Excluir")
 
         # O sistema pede a confirmação. O administrador cancela e o fabricante
@@ -140,9 +114,9 @@ class ManterFabricanteComCancelamentoTest(FunctionalTest):
 
         # O administrador executa [A1] e verifica que o fabricante aparece como
         # 'Inativo' e continua identificado nos cadastros vinculados.
-        self.assertIn("Inativo", self.buscar_fabricante())
-        self.browser.find_element(By.LINK_TEXT, NOME).click()
-        pagina = self.esperar_texto("Equipamentos vinculados")
+        self.assertIn("Inativo", self.buscar_marca(NOME))
+        pagina = self.abrir_marca(NOME)
+        self.assertIn("Equipamentos vinculados", pagina)
         self.assertIn("INV-ESTUDO-CANC-001", pagina)
 
     # 🟠 [A2] - NOME JÁ USADO
@@ -153,9 +127,7 @@ class ManterFabricanteComCancelamentoTest(FunctionalTest):
         # O administrador tenta cadastrar outra marca com um nome já cadastrado
         # e seleciona "Salvar".
         self.abrir("/marcas/nova/")
-        self.preencher("nome", NOME.upper())
-        self.preencher("tipo_identificacao", "Código de estudo")
-        self.preencher("id_internacional", "ID-OUTRO")
+        self.preencher_marca(NOME.upper(), "ID-OUTRO")
         self.clicar("Salvar")
 
         # O sistema impede o cadastro duplicado (CA #24556).
