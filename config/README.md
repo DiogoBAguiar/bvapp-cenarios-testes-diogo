@@ -1,3 +1,4 @@
-# Configuração futura
+# config
 
-Pasta reservada para futura configuração se o mini projeto evoluir. Nesta atividade não há aplicação Django, servidor, banco, dependências de execução ou testes automatizados. Não foram criados settings fictícios para simular uma implementação.
+Configuração do projeto Django (`settings.py`, `urls.py`, `wsgi.py`).
+Não há banco de dados: veja `BVAPP_DADOS_DIR` em `settings.py`.
