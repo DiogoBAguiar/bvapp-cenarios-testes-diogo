@@ -63,3 +63,27 @@ class InversorFormTest(TesteComDadosTemporarios):
         self.assertTrue(form.fields["numero_serie"].disabled)
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data["numero_serie"], "INV-ESTUDO-001")
+
+
+class HistoricoFormTest(TesteComDadosTemporarios):
+
+    def test_valido(self):
+        from ativos.formularios import HistoricoForm
+
+        form = HistoricoForm(data={"historico_data": "15/10/2026", "historico_tipo": "Manutenção",
+                                   "historico_descricao": "Troca de ventoinha"})
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.como_registro(),
+                         {"data": "2026-10-15", "tipo": "Manutenção", "descricao": "Troca de ventoinha"})
+
+    def test_tipo_somente_geracao_ou_manutencao(self):
+        from ativos.formularios import HistoricoForm
+
+        form = HistoricoForm(data={"historico_data": "15/10/2026", "historico_tipo": "Outro",
+                                   "historico_descricao": "x"})
+        self.assertFalse(form.is_valid())
+
+    def test_campos_obrigatorios(self):
+        from ativos.formularios import HistoricoForm
+
+        self.assertFalse(HistoricoForm(data={"historico_data": "15/10/2026"}).is_valid())

@@ -114,3 +114,19 @@ class ExcluirInversorTest(InversorTestBase):
         repositorios.inversores().atualizar(criado["id"], {"paineis": ["P-1"]})
         self.assertIn("painéis vinculados",
                       inversores.impedimento_de_exclusao(inversores.obter_inversor(criado["id"])))
+
+
+class RegistrarHistoricoTest(InversorTestBase):
+
+    def test_acrescenta_ao_historico_e_audita(self):
+        criado = self.criar()
+        item = {"data": "2026-10-15", "tipo": "Manutenção", "descricao": "Troca de ventoinha"}
+        inversores.registrar_historico(criado["id"], item, ADMIN)
+        inversores.registrar_historico(criado["id"], {**item, "tipo": "Geração"}, ADMIN)
+        historico = inversores.obter_inversor(criado["id"])["historico"]
+        self.assertEqual([h["tipo"] for h in historico], ["Manutenção", "Geração"])
+        self.assertEqual(repositorios.auditoria().listar()[-1]["acao"], "Registro de histórico")
+
+    def test_inversor_inexistente(self):
+        with self.assertRaises(inversores.InversorNaoEncontrado):
+            inversores.registrar_historico(404, {"tipo": "Geração"}, ADMIN)
