@@ -32,6 +32,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "contas.middleware.UsuarioMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 

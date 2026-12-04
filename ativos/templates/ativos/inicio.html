@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Módulo de Ativos</h1>
+  <p>Olá, {{ request.usuario.nome }}. Escolha um cadastro:</p>
+  <ul class="atalhos">
+    <li><a href="/marcas/">Marcas (fabricantes)</a></li>
+    <li><a href="/inversores/">Inversores</a></li>
+  </ul>
+</section>
+{% endblock %}

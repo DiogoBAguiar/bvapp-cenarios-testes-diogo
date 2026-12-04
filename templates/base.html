@@ -1,0 +1,35 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}BVapp — Ativos{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/bvapp.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca-app" href="/">BVapp · Ativos</a>
+    {% if request.usuario %}
+      <nav class="menu">
+        <a href="/">Início</a>
+        <a href="/marcas/">Marcas</a>
+        <a href="/inversores/">Inversores</a>
+      </nav>
+      <div class="sessao">
+        <span>{{ request.usuario.nome }} <small>({{ request.usuario.nome_perfil }})</small></span>
+        <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button type="submit" class="link">Sair</button></form>
+      </div>
+    {% endif %}
+  </header>
+  <main>
+    {% if messages %}
+      <ul class="mensagens">
+        {% for mensagem in messages %}<li class="{{ mensagem.tags }}" role="status">{{ mensagem }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="rodape">Mini projeto de VV&amp;T — Diogo Bruno Ferreira Martins de Aguiar</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
