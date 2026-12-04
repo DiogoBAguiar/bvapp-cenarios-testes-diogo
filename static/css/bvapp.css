@@ -29,3 +29,6 @@ th, td { padding: .45rem .6rem; border-bottom: 1px solid #dde2e7; text-align: le
 .rodape { text-align: center; color: #6b7785; font-size: .85rem; padding: 2rem 0; }
 .errorlist { color: var(--erro); padding-left: 1rem; }
 #status-exportacao:empty { display: none; }
+.topo { flex-wrap: wrap; }
+main { overflow-x: auto; }
+@media (max-width: 700px) { .menu { flex-basis: 100%; order: 3; } }
