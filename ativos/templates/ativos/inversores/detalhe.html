@@ -33,6 +33,7 @@
   <div class="acoes">
     {% if request.usuario|pode:"inversores.editar" %}<a class="botao" href="{% url 'ativos:inversor_editar' inversor.id %}">Editar</a>{% endif %}
     {% if request.usuario|pode:"inversores.excluir" %}<a class="botao perigo" href="{% url 'ativos:inversor_excluir' inversor.id %}">Excluir</a>{% endif %}
+    <a class="botao exportar" href="{% url 'ativos:inversor_ficha' inversor.id %}">Exportar ficha (PDF)</a>
     <a class="botao secundario" href="{% url 'ativos:inversores' %}">Voltar à consulta</a>
   </div>
 </section>

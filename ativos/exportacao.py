@@ -58,6 +58,30 @@ def gerar_pdf(titulo: str, colunas: list[str], linhas: list[list[str]], subtitul
     return buffer.getvalue()
 
 
+def gerar_ficha_pdf(titulo: str, campos: list[tuple[str, str]], tabela=None) -> bytes:
+    """Ficha de um registro: pares rótulo/valor e, opcionalmente, uma tabela
+    ``(titulo, colunas, linhas)`` de itens vinculados."""
+    buffer = io.BytesIO()
+    estilos = getSampleStyleSheet()
+    elementos = [Paragraph(titulo, estilos["Title"])]
+    quadro = Table([[rotulo, valor] for rotulo, valor in campos], colWidths=[6 * cm, 16 * cm])
+    quadro.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
+    ]))
+    elementos.append(quadro)
+    if tabela:
+        subtitulo, colunas, linhas = tabela
+        elementos += [Spacer(1, 0.5 * cm), Paragraph(subtitulo, estilos["Heading2"])]
+        itens = Table([colunas, *linhas], repeatRows=1) if linhas else Paragraph("Nenhum.", estilos["Normal"])
+        if linhas:
+            itens.setStyle(ESTILO_TABELA)
+        elementos.append(itens)
+    _documento(buffer, titulo).build(elementos)
+    return buffer.getvalue()
+
+
 def resposta_de_arquivo(conteudo: bytes, nome_arquivo: str) -> HttpResponse:
     tipo = "application/pdf" if nome_arquivo.endswith(".pdf") else "text/csv; charset=utf-8"
     resposta = HttpResponse(conteudo, content_type=tipo)

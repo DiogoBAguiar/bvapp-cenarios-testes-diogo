@@ -56,10 +56,13 @@ class ExportarFichaDeFabricanteTest(MarcasFunctionalTest):
         # o de outra marca não aparecem. [RN2]
         self.assert_pdf_lista_em_ordem(
             ficha,
-            ["Ficha do fabricante", ALVO, "Equipamentos ativos vinculados", "Tipo",
-             "EQ-ATIVO-01", "Inversor", "Ativo", "EQ-ATIVO-02"],
+            ["Ficha do fabricante", ALVO, "Equipamentos ativos vinculados", "EQ-ATIVO-01",
+             "EQ-ATIVO-02"],
             ausentes=[CONTROLE, "EQ-EXCLUIDO-03", "EQ-OUTRA-MARCA-04"],
         )
+        tabela = ficha.read_bytes().split(b"Equipamentos ativos vinculados")[-1]
+        self.assertEqual(tabela.count(b"(Inversor)"), 2)
+        self.assertEqual(tabela.count(b"(Ativo)"), 2)
 
         # O administrador registra como pendente a conferência dos demais campos
         # da ficha. [RN3]

@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from ativos import repositorios
+from ativos import exportacao, repositorios
 from ativos.formularios import SITUACOES, HistoricoForm, InversorForm
 from ativos.servicos import inversores
 from ativos.views.comum import copiar_erros, exportar_consulta, obter_ou_404, paginar
@@ -72,6 +72,19 @@ def novo(request):
 def detalhe(request, id_inversor):
     return render(request, "ativos/inversores/detalhe.html",
                   {"inversor": _inversor_ou_404(id_inversor), "form_historico": HistoricoForm()})
+
+
+@requer_permissao("inversores.visualizar")
+def ficha(request, id_inversor):
+    """Ficha individual em PDF do inversor selecionado (UCS006)."""
+    try:
+        inversor = inversores.obter_inversor(id_inversor)
+    except inversores.InversorNaoEncontrado:
+        messages.error(request, "O inversor solicitado não está mais disponível; nenhuma ficha foi gerada.")
+        return redirect("ativos:inversores")
+    conteudo = exportacao.gerar_ficha_pdf(f"Ficha do inversor {inversor['numero_serie']}",
+                                          inversores.campos_da_ficha(inversor))
+    return exportacao.resposta_de_arquivo(conteudo, f"ficha-inversor-{inversor['numero_serie']}.pdf")
 
 
 @require_POST

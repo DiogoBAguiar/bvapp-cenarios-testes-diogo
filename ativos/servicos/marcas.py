@@ -107,3 +107,20 @@ def excluir_marca(id_marca: int, usuario) -> str:
     repositorios.marcas().remover(id_marca)
     auditoria.registrar(usuario, "Marca", marca, "Exclusão", {"registro": ["existente", "removido"]})
     return "removida"
+
+
+def ficha(id_marca: int):
+    """Campos da ficha (UCS009) e a tabela dos equipamentos ativos vinculados."""
+    marca = obter_marca(id_marca)
+    campos = [
+        ("Nome", marca["nome"]),
+        ("Tipo de identificação internacional", marca["tipo_identificacao"]),
+        ("ID internacional", marca["id_internacional"]),
+        ("Situação", marca["situacao"]),
+        ("E-mail de suporte", marca["email_suporte"] or "Não informado"),
+        ("Site oficial", marca["site_oficial"] or "Não informado"),
+        ("Telefone de suporte", marca["telefone_suporte"] or "Não informado"),
+    ]
+    linhas = [[i["numero_serie"], "Inversor", i["situacao"]]
+              for i in equipamentos_vinculados(id_marca, somente_ativos=True)]
+    return campos, ("Equipamentos ativos vinculados", ["Série", "Tipo", "Situação"], linhas)

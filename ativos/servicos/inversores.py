@@ -144,6 +144,27 @@ def atualizar_inversor(id_inversor: int, dados: dict, usuario) -> dict:
     return depois
 
 
+def _data_br(iso: str) -> str:
+    return date.fromisoformat(iso).strftime("%d/%m/%Y")
+
+
+def campos_da_ficha(inversor: dict) -> list[tuple[str, str]]:
+    """Campos da ficha individual (UCS006); lista completa pendente ([RN2])."""
+    return [
+        ("Número de série", inversor["numero_serie"]),
+        ("Marca", inversor["marca_nome"]),
+        ("Modelo", inversor["modelo"]),
+        ("Fornecedor", inversor["fornecedor"]),
+        ("Usina", inversor["usina"]),
+        ("Operadora", inversor["operadora"]),
+        ("Potência nominal", f"{inversor['potencia_kw']} kW"),
+        ("Data de instalação", _data_br(inversor["data_instalacao"])),
+        ("Situação", inversor["situacao"]),
+        ("Garantia de compra", inversor.get("garantia_compra") or "Não informado"),
+        ("Garantia de instalação", inversor.get("garantia_instalacao") or "Não informado"),
+    ]
+
+
 def impedimento_de_exclusao(inversor: dict) -> str | None:
     if inversor.get("paineis"):
         return "Exclusão não permitida: o inversor possui painéis vinculados."

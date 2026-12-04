@@ -27,6 +27,7 @@
   <div class="acoes">
     {% if request.usuario|pode:"marcas.editar" %}<a class="botao" href="{% url 'ativos:marca_editar' marca.id %}">Editar</a>{% endif %}
     {% if request.usuario|pode:"marcas.excluir" %}<a class="botao perigo" href="{% url 'ativos:marca_excluir' marca.id %}">Excluir</a>{% endif %}
+    <a class="botao exportar" href="{% url 'ativos:marca_ficha' marca.id %}">Exportar ficha (PDF)</a>
     <a class="botao secundario" href="{% url 'ativos:marcas' %}">Voltar à consulta</a>
   </div>
 </section>
