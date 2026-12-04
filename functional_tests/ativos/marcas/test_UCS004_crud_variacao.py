@@ -24,8 +24,18 @@ NOME = "Marca Estudo Cancelamento"
 
 class ManterFabricanteComCancelamentoTest(MarcasFunctionalTest):
 
-    # [A1] - BUSCAR FABRICANTE: passos em functional_tests/ativos/marcas/base.py,
-    # com o termo 'Marca Estudo Cancelamento'.
+    # 🟠 [A1] - BUSCAR FABRICANTE
+    # ---------------------------------------------------------------
+
+    # O administrador acessa a página de consulta de marcas.
+
+    # O sistema exibe a lista de marcas cadastradas.
+
+    # O administrador digita 'Marca Estudo Cancelamento' no campo de busca e
+    # seleciona 'Pesquisar'.
+
+    # O sistema exibe as marcas que correspondem ao termo digitado.
+    # (Passos implementados em buscar_marca(), functional_tests/ativos/marcas/base.py.)
 
     def email_gravado(self):
         return self.marcas_com_nome(NOME)[0]["email_suporte"]

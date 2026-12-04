@@ -1,6 +1,6 @@
 # UCS001 — Manter inversores
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/UCS001_manter_inversores.py) · [Pendências](../pendencias.md#ucs001)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/test_UCS001_manter_inversores.py) · [Pendências](../pendencias.md#ucs001)
 
 ## Objetivo
 

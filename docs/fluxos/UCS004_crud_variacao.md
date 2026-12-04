@@ -1,6 +1,6 @@
 # UCS004 — Manter fabricante com validação de contato e cancelamento
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/UCS004_crud_variacao.py) · [Pendências](../pendencias.md#ucs004)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/test_UCS004_crud_variacao.py) · [Pendências](../pendencias.md#ucs004)
 
 ## Objetivo
 

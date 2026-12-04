@@ -1,6 +1,6 @@
 # UCS003 — Manter inversor com validação de unicidade e histórico
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/UCS003_crud_variacao.py) · [Pendências](../pendencias.md#ucs003)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/test_UCS003_crud_variacao.py) · [Pendências](../pendencias.md#ucs003)
 
 ## Objetivo
 

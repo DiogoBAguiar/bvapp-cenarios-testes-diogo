@@ -1,6 +1,6 @@
 # UCS010 — Tratar autorização e falha de exportação de fabricantes
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/UCS010_exportacao_3.py) · [Pendências](../pendencias.md#ucs010)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/test_UCS010_exportacao_3.py) · [Pendências](../pendencias.md#ucs010)
 
 ## Objetivo
 

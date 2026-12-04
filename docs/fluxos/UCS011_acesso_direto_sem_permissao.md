@@ -1,6 +1,6 @@
 # UCS011 — Recusar edição e exclusão por acesso direto sem permissão
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/UCS011_acesso_direto_sem_permissao.py) · [Pendências](../pendencias.md#ucs011)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/test_UCS011_acesso_direto_sem_permissao.py) · [Pendências](../pendencias.md#ucs011)
 
 ## Objetivo
 

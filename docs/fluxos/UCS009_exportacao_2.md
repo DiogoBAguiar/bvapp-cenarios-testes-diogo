@@ -1,6 +1,6 @@
 # UCS009 — Exportar ficha individual de fabricantes
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/UCS009_exportacao_2.py) · [Pendências](../pendencias.md#ucs009)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/test_UCS009_exportacao_2.py) · [Pendências](../pendencias.md#ucs009)
 
 ## Objetivo
 

@@ -29,7 +29,18 @@ class ManterInversoresTest(InversoresFunctionalTest):
         # Todos os vínculos já estão cadastrados e ativos.
         self.marca = self.criar_marca("Marca Estudo A")
 
-    # [A1] - BUSCAR INVERSOR: passos em functional_tests/ativos/inversores/base.py
+    # 🟠 [A1] - BUSCAR INVERSOR
+    # ---------------------------------------------------------------
+
+    # O administrador acessa a página de consulta de inversores.
+
+    # O sistema exibe a lista de inversores cadastrados.
+
+    # O administrador digita a série 'INV-ESTUDO-001' no campo de busca e
+    # seleciona 'Pesquisar'.
+
+    # O sistema exibe os inversores que correspondem ao termo digitado.
+    # (Passos implementados em buscar_inversor(), functional_tests/ativos/inversores/base.py.)
 
     # 🟢 [FP] - FLUXO PRINCIPAL
     # ---------------------------------------------------------------
@@ -38,11 +49,22 @@ class ManterInversoresTest(InversoresFunctionalTest):
         # observa que existem os campos:
         self.abrir("/inversores/novo/")
         self.esperar_texto("Cadastrar inversor")
+        # - Número de série
+        # - Marca
+        # - Modelo (pertencente à marca selecionada)
+        # - Fornecedor
+        # - Usina
+        # - Operadora
+        # - Potência nominal
+        # - Data de instalação
+        # - Situação
+        # - Garantia de instalação
+        # - Opções
+        # -- Botão "Salvar"
         for campo in ("numero_serie", "marca_id", "modelo", "fornecedor", "usina",
                       "operadora", "potencia_kw", "data_instalacao", "situacao",
                       "garantia_instalacao"):
             self.campo(campo)
-        # -- Botão "Salvar"
         self.browser.find_element(By.XPATH, "//button[normalize-space()='Salvar']")
 
         # O administrador preenche os campos com os dados do inversor: série

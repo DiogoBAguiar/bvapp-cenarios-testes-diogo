@@ -31,8 +31,13 @@ equivale a validação dos requisitos pelos stakeholders.
 - [Exemplo UCS001 — Manter produtos](https://raw.githubusercontent.com/maxwellamaral/maxwellamaral.github.io/refs/heads/main/specs/tests/products/UCS001-manter-produtos.py).
 - [Estrutura de pastas da aula](https://maxwellamaral.github.io/aula-eng-testes/assets/images/06-introducao-tdd/estrutura-pastas.png).
 
-A estrutura foi adaptada ao caráter documental desta entrega. Nenhum teste de TDD,
-red/green, execução de software ou aprovação funcional é alegado.
+Na primeira entrega a estrutura era só documental. Na entrega de testes
+automatizados (dezembro de 2026), cada cenário virou o arquivo `test_*.py` de
+mesmo nome. Os comentários do cenário foram preservados e o código Selenium foi
+acrescentado passo a passo. O sistema (Django, com dados em JSON) foi
+implementado por TDD; veja a seção "TDD" do [README](../README.md). Os testes
+passarem não significa aceite dos stakeholders: as decisões tomadas na
+implementação estão em [pendências](pendencias.md#decisões-adotadas-na-implementação).
 
 ## Revisão de 06/11/2026
 

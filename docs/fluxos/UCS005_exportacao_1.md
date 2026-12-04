@@ -1,6 +1,6 @@
 # UCS005 — Exportar consulta filtrada de inversores em todos os formatos
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/UCS005_exportacao_1.py) · [Pendências](../pendencias.md#ucs005)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/test_UCS005_exportacao_1.py) · [Pendências](../pendencias.md#ucs005)
 
 ## Objetivo
 

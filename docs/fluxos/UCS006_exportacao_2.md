@@ -1,6 +1,6 @@
 # UCS006 — Exportar ficha individual de inversores
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/UCS006_exportacao_2.py) · [Pendências](../pendencias.md#ucs006)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/test_UCS006_exportacao_2.py) · [Pendências](../pendencias.md#ucs006)
 
 ## Objetivo
 

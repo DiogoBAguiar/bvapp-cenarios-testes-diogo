@@ -22,7 +22,18 @@ from functional_tests.ativos.marcas.base import MarcasFunctionalTest
 
 class ManterMarcasTest(MarcasFunctionalTest):
 
-    # [A1] - BUSCAR MARCA: passos em functional_tests/ativos/marcas/base.py
+    # 🟠 [A1] - BUSCAR MARCA
+    # ---------------------------------------------------------------
+
+    # O administrador acessa a página de consulta de marcas.
+
+    # O sistema exibe a lista de marcas cadastradas.
+
+    # O administrador digita 'Marca Estudo A' no campo de busca e seleciona
+    # 'Pesquisar'.
+
+    # O sistema exibe as marcas que correspondem ao termo digitado.
+    # (Passos implementados em buscar_marca(), functional_tests/ativos/marcas/base.py.)
 
     # 🟢 [FP] - FLUXO PRINCIPAL
     # ---------------------------------------------------------------
@@ -31,10 +42,18 @@ class ManterMarcasTest(MarcasFunctionalTest):
         # que existem os campos:
         self.abrir("/marcas/nova/")
         self.esperar_texto("Cadastrar marca")
+        # - Nome
+        # - Tipo de identificação internacional
+        # - ID internacional
+        # - Situação (Ativo ou Inativo)
+        # - E-mail de suporte
+        # - Site oficial
+        # - Telefone de suporte
+        # - Opções
+        # -- Botão "Salvar"
         for campo in ("nome", "tipo_identificacao", "id_internacional", "situacao",
                       "email_suporte", "site_oficial", "telefone_suporte"):
             self.campo(campo)
-        # -- Botão "Salvar"
         self.browser.find_element(By.XPATH, "//button[normalize-space()='Salvar']")
 
         # O administrador preenche nome 'Marca Estudo A', o tipo e o ID

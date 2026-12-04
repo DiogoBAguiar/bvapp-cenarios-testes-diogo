@@ -1,6 +1,6 @@
 # Pendências de validação
 
-Revisão documental de 06/11/2026, base `5f3072939bb7ce5f90b64bf0faa5483bbb0d3260`. Nenhum cenário foi executado. Publicação no backlog não comprova aceite. Os números UCS identificam cenários, não requisitos.
+Revisão documental de 06/11/2026, base `5f3072939bb7ce5f90b64bf0faa5483bbb0d3260`. Desde dezembro de 2026 os cenários são executados por testes automatizados contra o mini sistema deste repositório; testes verdes não equivalem a aceite dos stakeholders. Publicação no backlog não comprova aceite. Os números UCS identificam cenários, não requisitos.
 
 Os rótulos FPn e An abaixo seguem a numeração dos passos da especificação completa de cada cenário em [docs/fluxos](fluxos.md). Os `.py` usam o formato narrativo do exemplo do professor, com `[A1]`, `[RN1]` etc.; essa numeração não corresponde aos rótulos FPn/An desta página.
 
@@ -55,3 +55,27 @@ Registrar a decisão, responsável pela validação, data e referência ao requi
 ## Respostas a falhas
 
 Os fluxos trazem o resultado esperado de cada passo; quando um passo não produz esse resultado, o teste falha e o defeito é registrado. Continuam sem definição nos requisitos: resposta a falha técnica na inclusão e edição de fabricantes, detalhes da falha de consulta de inversores, recuperação após falha ou perda de resposta e política de nova tentativa.
+
+
+## Decisões adotadas na implementação
+
+O mini sistema precisava de um comportamento concreto onde o requisito está pendente. Cada decisão abaixo vale **só para este projeto**, está coberta por teste e continua pendente de validação. Nenhuma delas é apresentada como regra aprovada do BVapp.
+
+| Tema | Decisão adotada | Cenários |
+| --- | --- | --- |
+| Prova da remoção definitiva | O registro deixa de existir no arquivo `dados/*.json`, e os ids não são reaproveitados. | UCS001 A3, UCS002 RN4 |
+| Preparação do histórico | Formulário "Registrar histórico" (data, tipo Geração/Manutenção, descrição) no detalhe do inversor. | UCS003 |
+| Painel vinculado com histórico | O painel tem precedência: a exclusão é recusada. | UCS003 A2 |
+| Garantias | Texto livre e opcional, até definir unidade e obrigatoriedade. | UCS001 RN1 |
+| Tipo e ID internacional | Texto livre obrigatório, sem formato. | UCS002 RN1 |
+| Nome de marca e série únicos | Comparação sem diferenciar maiúsculas e sem espaços nas pontas. | UCS002 A4, UCS003 |
+| Formatos coletivos | PDF e CSV; Excel continua em conflito (CA #24449). | UCS005 A1 |
+| Coluna "Posse" do CSV | Mostra a operadora. | UCS005 RN4 |
+| CSV | UTF-8 com BOM, separador `;`. | UCS005, UCS008 |
+| Consulta vazia | Aviso na tela e nenhum arquivo. | UCS005 A2, UCS008 A2 |
+| Ficha da marca | Lista somente equipamentos com situação Ativo. | UCS009 RN2 |
+| Andamento | O link passa a "Exportação em andamento…", ignora novos cliques e volta quando o servidor confirma a entrega (cookie com o mesmo token). | UCS007/UCS010 RN3 |
+| Falha na obtenção | Simulada por `BVAPP_SIMULAR_FALHA_EXPORTACAO=1`; mensagem de erro e nenhum arquivo. | UCS007/UCS010 A3, A4 |
+| Recusa por permissão | HTTP 403 com a página "Acesso negado"; sem sessão, redireciona para a entrada. As opções sem permissão não aparecem na tela. | UCS007, UCS010, UCS011 |
+| Perfis sintéticos | B (nada), C (listar), L (listar e visualizar), E (marcas: listar, visualizar e editar). O Gerente exclui inversores, mas não marcas. | UCS007, UCS010, UCS011 |
+| Tentativas recusadas | Não são registradas na auditoria (os critérios exigem só as operações efetuadas). | UCS011 |

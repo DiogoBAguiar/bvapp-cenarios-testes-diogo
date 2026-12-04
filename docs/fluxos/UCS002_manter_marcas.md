@@ -1,6 +1,6 @@
 # UCS002 — Manter marcas
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/UCS002_manter_marcas.py) · [Pendências](../pendencias.md#ucs002)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/marcas/test_UCS002_manter_marcas.py) · [Pendências](../pendencias.md#ucs002)
 
 ## Objetivo
 

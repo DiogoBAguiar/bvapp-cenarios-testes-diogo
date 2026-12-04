@@ -1,6 +1,6 @@
 # UCS007 — Tratar autorização e falha de exportação de inversores
 
-[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/UCS007_exportacao_3.py) · [Pendências](../pendencias.md#ucs007)
+[Índice de fluxos](../fluxos.md) · [README](../../README.md) · [Cenário no formato do professor (.py)](../../functional_tests/ativos/inversores/test_UCS007_exportacao_3.py) · [Pendências](../pendencias.md#ucs007)
 
 ## Objetivo
 

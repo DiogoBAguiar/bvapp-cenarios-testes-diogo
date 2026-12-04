@@ -85,8 +85,8 @@ class ExportarFichaDeFabricanteTest(MarcasFunctionalTest):
     # ---------------------------------------------------------------
     # O administrador verifica que o PDF entregue identifica outro
     # fabricante. Ele registra o resultado como divergente, mesmo que o
-    # arquivo exista. (Verificado no fluxo principal pela ausência de
-    # 'CONTROLE-01'.)
+    # arquivo exista.
+    # (Verificado no fluxo principal pela ausência de 'CONTROLE-01'.)
 
 
 # 🟣 [RN1] FICHA DO REGISTRO SELECIONADO

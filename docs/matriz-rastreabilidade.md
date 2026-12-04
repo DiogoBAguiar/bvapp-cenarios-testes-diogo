@@ -1,6 +1,6 @@
 # Matriz de rastreabilidade
 
-Cobertura selecionada, sem alegação de cobertura total ou execução. Base revisada: `5f3072939bb7ce5f90b64bf0faa5483bbb0d3260`.
+Cobertura selecionada, sem alegação de cobertura total. Os testes automatizados de cada cenário estão na última seção. Base revisada: `5f3072939bb7ce5f90b64bf0faa5483bbb0d3260`.
 
 ## IDs do backlog e critérios revisados
 
@@ -26,14 +26,34 @@ A tabela abaixo permite localizar as consolidações que deram origem aos cenár
 
 | Cenário | Grupo | Referências | Tipo |
 | --- | --- | --- | --- |
-| [UCS001](../functional_tests/ativos/inversores/UCS001_manter_inversores.py) | Gestão de Inversores | CA-2.1.1.1.01; CA-2.1.1.1.02; CA-2.1.1.1.03; CA-2.1.1.1.04; CA-2.1.1.1.07; CA-2.1.1.1.10; CA-2.1.1.1.12; CA-2.1.1.1.17; CA-2.1.1.2.01; CA-2.1.1.2.08; CA-2.1.1.3.02; CA-2.1.1.3.04; CA-2.1.1.3.14; CA-2.1.1.4.01; CA-2.1.1.4.02; CA-2.1.1.4.03; CA-2.1.1.4.04; CA-2.1.1.4.06; CA-2.1.1.4.07 | CRUD completo |
-| [UCS002](../functional_tests/ativos/marcas/UCS002_manter_marcas.py) | Cadastro de Marcas (Fabricantes) | CA-2.1.4.1.1.01; CA-2.1.4.1.1.02; CA-2.1.4.1.1.03; CA-2.1.4.1.1.05; CA-2.1.4.1.1.06; CA-2.1.4.1.1.11; CA-2.1.4.1.2.01; CA-2.1.4.1.2.04; CA-2.1.4.1.2.09; CA-2.1.4.1.3.02; CA-2.1.4.1.3.03; CA-2.1.4.1.3.04; CA-2.1.4.1.3.05; CA-2.1.4.1.3.11; CA-2.1.4.1.4.01; CA-2.1.4.1.4.02; CA-2.1.4.1.4.03; CA-2.1.4.1.4.04; CA-2.1.4.1.4.07 | CRUD completo |
-| [UCS003](../functional_tests/ativos/inversores/UCS003_crud_variacao.py) | Gestão de Inversores | CA-2.1.1.1.01; CA-2.1.1.1.02; CA-2.1.1.1.03; CA-2.1.1.1.04; CA-2.1.1.1.07; CA-2.1.1.1.10; CA-2.1.1.1.12; CA-2.1.1.1.17; CA-2.1.1.2.01; CA-2.1.1.2.08; CA-2.1.1.3.02; CA-2.1.1.3.04; CA-2.1.1.3.14; CA-2.1.1.4.01; CA-2.1.1.4.02; CA-2.1.1.4.03; CA-2.1.1.4.04; CA-2.1.1.4.06; CA-2.1.1.4.07 | CRUD completo |
-| [UCS004](../functional_tests/ativos/marcas/UCS004_crud_variacao.py) | Cadastro de Marcas (Fabricantes) | CA-2.1.4.1.1.01; CA-2.1.4.1.1.02; CA-2.1.4.1.1.03; CA-2.1.4.1.1.05; CA-2.1.4.1.1.06; CA-2.1.4.1.1.11; CA-2.1.4.1.2.01; CA-2.1.4.1.2.04; CA-2.1.4.1.2.09; CA-2.1.4.1.3.02; CA-2.1.4.1.3.03; CA-2.1.4.1.3.04; CA-2.1.4.1.3.05; CA-2.1.4.1.3.11; CA-2.1.4.1.4.01; CA-2.1.4.1.4.02; CA-2.1.4.1.4.03; CA-2.1.4.1.4.04; CA-2.1.4.1.4.07 | CRUD completo |
-| [UCS005](../functional_tests/ativos/inversores/UCS005_exportacao_1.py) | Gestão de Inversores | Formatos de exportação; Resultado completo da consulta; Filtros da exportação; Dados do arquivo; Entrega do arquivo; Ordenação | Exportação |
-| [UCS006](../functional_tests/ativos/inversores/UCS006_exportacao_2.py) | Gestão de Inversores | Arquivo individual; Registro individual indisponível; Entrega do arquivo | Exportação |
-| [UCS007](../functional_tests/ativos/inversores/UCS007_exportacao_3.py) | Gestão de Inversores | Autorização; Falha na obtenção do arquivo; Exportação em andamento | Exportação |
-| [UCS008](../functional_tests/ativos/marcas/UCS008_exportacao_1.py) | Cadastro de Marcas (Fabricantes) | Formatos de exportação; Resultado completo da consulta; Filtros da exportação; Dados do arquivo; Entrega do arquivo; Ordenação | Exportação |
-| [UCS009](../functional_tests/ativos/marcas/UCS009_exportacao_2.py) | Cadastro de Marcas (Fabricantes) | Arquivo individual; Registro individual indisponível; Entrega do arquivo; Ativos da marca | Exportação |
-| [UCS010](../functional_tests/ativos/marcas/UCS010_exportacao_3.py) | Cadastro de Marcas (Fabricantes) | Autorização; Falha na obtenção do arquivo; Exportação em andamento | Exportação |
-| [UCS011](../functional_tests/ativos/UCS011_acesso_direto_sem_permissao.py) | Gestão de Inversores e Cadastro de Marcas (Fabricantes) | CA-2.1.1.2.01; CA-2.1.1.3.01; CA-2.1.1.4.01; CA-2.1.1.4.06; CA-2.1.4.1.3.01; CA-2.1.4.1.4.01 | Controle de acesso |
+| [UCS001](../functional_tests/ativos/inversores/test_UCS001_manter_inversores.py) | Gestão de Inversores | CA-2.1.1.1.01; CA-2.1.1.1.02; CA-2.1.1.1.03; CA-2.1.1.1.04; CA-2.1.1.1.07; CA-2.1.1.1.10; CA-2.1.1.1.12; CA-2.1.1.1.17; CA-2.1.1.2.01; CA-2.1.1.2.08; CA-2.1.1.3.02; CA-2.1.1.3.04; CA-2.1.1.3.14; CA-2.1.1.4.01; CA-2.1.1.4.02; CA-2.1.1.4.03; CA-2.1.1.4.04; CA-2.1.1.4.06; CA-2.1.1.4.07 | CRUD completo |
+| [UCS002](../functional_tests/ativos/marcas/test_UCS002_manter_marcas.py) | Cadastro de Marcas (Fabricantes) | CA-2.1.4.1.1.01; CA-2.1.4.1.1.02; CA-2.1.4.1.1.03; CA-2.1.4.1.1.05; CA-2.1.4.1.1.06; CA-2.1.4.1.1.11; CA-2.1.4.1.2.01; CA-2.1.4.1.2.04; CA-2.1.4.1.2.09; CA-2.1.4.1.3.02; CA-2.1.4.1.3.03; CA-2.1.4.1.3.04; CA-2.1.4.1.3.05; CA-2.1.4.1.3.11; CA-2.1.4.1.4.01; CA-2.1.4.1.4.02; CA-2.1.4.1.4.03; CA-2.1.4.1.4.04; CA-2.1.4.1.4.07 | CRUD completo |
+| [UCS003](../functional_tests/ativos/inversores/test_UCS003_crud_variacao.py) | Gestão de Inversores | CA-2.1.1.1.01; CA-2.1.1.1.02; CA-2.1.1.1.03; CA-2.1.1.1.04; CA-2.1.1.1.07; CA-2.1.1.1.10; CA-2.1.1.1.12; CA-2.1.1.1.17; CA-2.1.1.2.01; CA-2.1.1.2.08; CA-2.1.1.3.02; CA-2.1.1.3.04; CA-2.1.1.3.14; CA-2.1.1.4.01; CA-2.1.1.4.02; CA-2.1.1.4.03; CA-2.1.1.4.04; CA-2.1.1.4.06; CA-2.1.1.4.07 | CRUD completo |
+| [UCS004](../functional_tests/ativos/marcas/test_UCS004_crud_variacao.py) | Cadastro de Marcas (Fabricantes) | CA-2.1.4.1.1.01; CA-2.1.4.1.1.02; CA-2.1.4.1.1.03; CA-2.1.4.1.1.05; CA-2.1.4.1.1.06; CA-2.1.4.1.1.11; CA-2.1.4.1.2.01; CA-2.1.4.1.2.04; CA-2.1.4.1.2.09; CA-2.1.4.1.3.02; CA-2.1.4.1.3.03; CA-2.1.4.1.3.04; CA-2.1.4.1.3.05; CA-2.1.4.1.3.11; CA-2.1.4.1.4.01; CA-2.1.4.1.4.02; CA-2.1.4.1.4.03; CA-2.1.4.1.4.04; CA-2.1.4.1.4.07 | CRUD completo |
+| [UCS005](../functional_tests/ativos/inversores/test_UCS005_exportacao_1.py) | Gestão de Inversores | Formatos de exportação; Resultado completo da consulta; Filtros da exportação; Dados do arquivo; Entrega do arquivo; Ordenação | Exportação |
+| [UCS006](../functional_tests/ativos/inversores/test_UCS006_exportacao_2.py) | Gestão de Inversores | Arquivo individual; Registro individual indisponível; Entrega do arquivo | Exportação |
+| [UCS007](../functional_tests/ativos/inversores/test_UCS007_exportacao_3.py) | Gestão de Inversores | Autorização; Falha na obtenção do arquivo; Exportação em andamento | Exportação |
+| [UCS008](../functional_tests/ativos/marcas/test_UCS008_exportacao_1.py) | Cadastro de Marcas (Fabricantes) | Formatos de exportação; Resultado completo da consulta; Filtros da exportação; Dados do arquivo; Entrega do arquivo; Ordenação | Exportação |
+| [UCS009](../functional_tests/ativos/marcas/test_UCS009_exportacao_2.py) | Cadastro de Marcas (Fabricantes) | Arquivo individual; Registro individual indisponível; Entrega do arquivo; Ativos da marca | Exportação |
+| [UCS010](../functional_tests/ativos/marcas/test_UCS010_exportacao_3.py) | Cadastro de Marcas (Fabricantes) | Autorização; Falha na obtenção do arquivo; Exportação em andamento | Exportação |
+| [UCS011](../functional_tests/ativos/test_UCS011_acesso_direto_sem_permissao.py) | Gestão de Inversores e Cadastro de Marcas (Fabricantes) | CA-2.1.1.2.01; CA-2.1.1.3.01; CA-2.1.1.4.01; CA-2.1.1.4.06; CA-2.1.4.1.3.01; CA-2.1.4.1.4.01 | Controle de acesso |
+
+
+## Cenários × testes automatizados
+
+Testes funcionais (Selenium) ficam em `functional_tests/`. Os unitários ficam em `<app>/tests/`. Cada método `test_fp_*` cobre o fluxo principal e cada `test_aN_*` cobre o alternativo `[AN]` do cenário.
+
+| Cenário | Teste funcional | Métodos | Testes unitários das regras usadas |
+| --- | --- | --- | --- |
+| UCS001 | `functional_tests/ativos/inversores/test_UCS001_manter_inversores.py` | fp, a2–a6 | `ativos/tests/test_servico_inversores.py`, `test_formulario_inversor.py` |
+| UCS002 | `functional_tests/ativos/marcas/test_UCS002_manter_marcas.py` | fp, a2–a6, rn4 | `ativos/tests/test_servico_marcas.py`, `test_formulario_marca.py` |
+| UCS003 | `functional_tests/ativos/inversores/test_UCS003_crud_variacao.py` | fp, a2, a3 | `test_servico_inversores.py` (histórico, exclusão) |
+| UCS004 | `functional_tests/ativos/marcas/test_UCS004_crud_variacao.py` | fp, a2 | `test_servico_marcas.py` (vínculos, auditoria) |
+| UCS005 | `functional_tests/ativos/inversores/test_UCS005_exportacao_1.py` | fp, a1, a2 | `ativos/tests/test_exportacao.py`, `test_servico_inversores.py` (filtros, ordem, colunas) |
+| UCS006 | `functional_tests/ativos/inversores/test_UCS006_exportacao_2.py` | fp, a1 | `test_exportacao.py` (ficha), `test_servico_inversores.py` (campos da ficha) |
+| UCS007 | `functional_tests/ativos/inversores/test_UCS007_exportacao_3.py` | fp, a1–a5 | `test_exportacao.py` (falha, andamento), `contas/tests/test_permissoes.py` |
+| UCS008 | `functional_tests/ativos/marcas/test_UCS008_exportacao_1.py` | fp, a1, a2 | `test_exportacao.py`, `test_servico_marcas.py` (ordem, colunas) |
+| UCS009 | `functional_tests/ativos/marcas/test_UCS009_exportacao_2.py` | fp, a1 | `test_exportacao.py` (ficha), `test_servico_marcas.py` (ficha) |
+| UCS010 | `functional_tests/ativos/marcas/test_UCS010_exportacao_3.py` | fp, a1–a5 | `test_exportacao.py`, `contas/tests/test_permissoes.py` |
+| UCS011 | `functional_tests/ativos/test_UCS011_acesso_direto_sem_permissao.py` | fp, a1–a3 | `contas/tests/test_perfis.py`, `test_permissoes.py` |
+| Entrada | `functional_tests/contas/test_login.py` | entrar e sair | `contas/tests/test_usuarios.py`, `nucleo/tests/test_repositorio_json.py` |

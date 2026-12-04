@@ -29,8 +29,18 @@ class ManterInversorComHistoricoTest(InversoresFunctionalTest):
         super().setUp()
         self.marca = self.criar_marca("Marca Estudo A")
 
-    # [A1] - BUSCAR INVERSOR: passos em functional_tests/ativos/inversores/base.py,
-    # com a série 'INV-ESTUDO-HIST-001'.
+    # 🟠 [A1] - BUSCAR INVERSOR
+    # ---------------------------------------------------------------
+
+    # O administrador acessa a página de consulta de inversores.
+
+    # O sistema exibe a lista de inversores cadastrados.
+
+    # O administrador digita a série 'INV-ESTUDO-HIST-001' no campo de busca
+    # e seleciona 'Pesquisar'.
+
+    # O sistema exibe os inversores que correspondem ao termo digitado.
+    # (Passos implementados em buscar_inversor(), functional_tests/ativos/inversores/base.py.)
 
     # 🟢 [FP] - FLUXO PRINCIPAL
     # ---------------------------------------------------------------
