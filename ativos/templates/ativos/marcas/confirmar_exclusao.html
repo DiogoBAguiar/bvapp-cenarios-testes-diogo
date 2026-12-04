@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Excluir marca — BVapp{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Excluir marca</h1>
+  <p>Confirma a exclusão da marca {{ marca.nome }}?</p>
+  {% if vinculada %}
+    <p>A marca possui equipamentos vinculados: ela será <strong>inativada</strong> e os vínculos serão mantidos.</p>
+  {% else %}
+    <p>A marca não possui vínculos: o cadastro será <strong>removido definitivamente</strong>.</p>
+  {% endif %}
+  <form method="post" class="acoes">
+    {% csrf_token %}
+    <button type="submit" class="perigo">Confirmar exclusão</button>
+    <a class="botao secundario" href="{% url 'ativos:marca_detalhe' marca.id %}">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

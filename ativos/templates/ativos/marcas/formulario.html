@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} — BVapp{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>{{ titulo }}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="acoes">
+      <button type="submit">Salvar</button>
+      {% if marca %}
+        <a class="botao secundario" href="{% url 'ativos:marca_detalhe' marca.id %}">Cancelar</a>
+      {% else %}
+        <a class="botao secundario" href="{% url 'ativos:marcas' %}">Cancelar</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

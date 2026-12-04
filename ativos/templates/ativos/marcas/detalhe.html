@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}{{ marca.nome }} — BVapp{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Detalhe da marca</h1>
+  <h2>{{ marca.nome }}</h2>
+  <ul>
+    <li>Tipo de identificação internacional: {{ marca.tipo_identificacao }}</li>
+    <li>ID internacional: {{ marca.id_internacional }}</li>
+    <li>Situação: {{ marca.situacao }}</li>
+    <li>E-mail de suporte: {{ marca.email_suporte|default:"Não informado" }}</li>
+    <li>Site oficial: {{ marca.site_oficial|default:"Não informado" }}</li>
+    <li>Telefone de suporte: {{ marca.telefone_suporte|default:"Não informado" }}</li>
+  </ul>
+  <div class="acoes">
+    <a class="botao" href="{% url 'ativos:marca_editar' marca.id %}">Editar</a>
+    <a class="botao perigo" href="{% url 'ativos:marca_excluir' marca.id %}">Excluir</a>
+    <a class="botao secundario" href="{% url 'ativos:marcas' %}">Voltar à consulta</a>
+  </div>
+</section>
+{% endblock %}

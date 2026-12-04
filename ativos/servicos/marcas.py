@@ -1,0 +1,82 @@
+"""
+Regras de negócio de marcas (fabricantes) — UCS002, UCS004.
+
+Autor: Diogo Bruno Ferreira Martins de Aguiar
+"""
+from ativos import auditoria, repositorios
+
+
+class DadosInvalidos(ValueError):
+    def __init__(self, erros: dict[str, list[str]]):
+        super().__init__(erros)
+        self.erros = erros
+
+
+class MarcaNaoEncontrada(LookupError):
+    pass
+
+
+CAMPOS = (
+    "nome", "tipo_identificacao", "id_internacional", "situacao",
+    "email_suporte", "site_oficial", "telefone_suporte",
+)
+
+
+def _normalizar(nome: str) -> str:
+    return nome.strip().casefold()
+
+
+def _verificar_nome_unico(nome: str, id_atual: int | None = None) -> None:
+    # [RN2] Não pode haver duas marcas com o mesmo nome (CA #24556).
+    repetidas = repositorios.marcas().filtrar(
+        lambda m: _normalizar(m["nome"]) == _normalizar(nome) and m["id"] != id_atual
+    )
+    if repetidas:
+        raise DadosInvalidos({"nome": ["Já existe uma marca com este nome."]})
+
+
+def obter_marca(id_marca: int) -> dict:
+    marca = repositorios.marcas().obter(id_marca)
+    if marca is None:
+        raise MarcaNaoEncontrada(id_marca)
+    return marca
+
+
+def buscar_marcas(termo: str = "") -> list[dict]:
+    termo = _normalizar(termo or "")
+    encontradas = repositorios.marcas().filtrar(lambda m: termo in _normalizar(m["nome"]))
+    return sorted(encontradas, key=lambda m: _normalizar(m["nome"]))
+
+
+def criar_marca(dados: dict, usuario) -> dict:
+    dados = {campo: dados.get(campo, "") for campo in CAMPOS}
+    _verificar_nome_unico(dados["nome"])
+    marca = repositorios.marcas().adicionar(dados)
+    auditoria.registrar(usuario, "Marca", marca, "Inclusão")
+    return marca
+
+
+def atualizar_marca(id_marca: int, dados: dict, usuario) -> dict:
+    antes = dict(obter_marca(id_marca))
+    dados = {campo: dados.get(campo, "") for campo in CAMPOS}
+    _verificar_nome_unico(dados["nome"], id_atual=id_marca)
+    depois = repositorios.marcas().atualizar(id_marca, dados)
+    auditoria.registrar(usuario, "Marca", depois, "Alteração", auditoria.diferencas(antes, depois))
+    return depois
+
+
+def possui_vinculos(id_marca: int) -> bool:
+    return bool(repositorios.inversores().filtrar(lambda i: i.get("marca_id") == id_marca))
+
+
+def excluir_marca(id_marca: int, usuario) -> str:
+    """[RN4] Com vínculos inativa e preserva; sem vínculos remove do arquivo."""
+    marca = obter_marca(id_marca)
+    if possui_vinculos(id_marca):
+        repositorios.marcas().atualizar(id_marca, {"situacao": "Inativo"})
+        auditoria.registrar(usuario, "Marca", marca, "Exclusão",
+                            {"situacao": [marca["situacao"], "Inativo"]})
+        return "inativada"
+    repositorios.marcas().remover(id_marca)
+    auditoria.registrar(usuario, "Marca", marca, "Exclusão", {"registro": ["existente", "removido"]})
+    return "removida"
