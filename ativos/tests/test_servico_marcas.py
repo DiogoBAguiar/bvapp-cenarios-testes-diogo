@@ -113,3 +113,20 @@ class EquipamentosVinculadosTest(TesteComDadosTemporarios):
         inversores.adicionar({"numero_serie": "B-2", "marca_id": marca["id"], "situacao": "Inativo"})
         self.assertEqual([i["numero_serie"] for i in
                           marcas.equipamentos_vinculados(marca["id"], somente_ativos=True)], ["A-1"])
+
+
+class ConsultaEExportacaoDeMarcasTest(TesteComDadosTemporarios):
+
+    def setUp(self):
+        super().setUp()
+        for nome in ("Beta", "alfa", "Gama"):
+            marcas.criar_marca(dados_marca(nome=nome, site_oficial=f"https://{nome}.invalid"), ADMIN)
+
+    def test_ordem_por_nome_crescente_e_decrescente(self):
+        self.assertEqual([m["nome"] for m in marcas.buscar_marcas("", "nome")], ["alfa", "Beta", "Gama"])
+        self.assertEqual([m["nome"] for m in marcas.buscar_marcas("", "-nome")], ["Gama", "Beta", "alfa"])
+
+    def test_tabela_de_exportacao(self):
+        colunas, linhas = marcas.tabela_de_exportacao(marcas.buscar_marcas("beta"))
+        self.assertEqual(colunas, ["Nome", "Site Oficial", "E-mail de Suporte", "Telefone de Suporte"])
+        self.assertEqual(linhas, [["Beta", "https://Beta.invalid", "suporte@example.invalid", ""]])

@@ -130,3 +130,43 @@ class RegistrarHistoricoTest(InversorTestBase):
     def test_inversor_inexistente(self):
         with self.assertRaises(inversores.InversorNaoEncontrado):
             inversores.registrar_historico(404, {"tipo": "Geração"}, ADMIN)
+
+
+class ConsultaEExportacaoDeInversoresTest(InversorTestBase):
+
+    def setUp(self):
+        super().setUp()
+        outra = marcas.criar_marca(dados_marca(nome="Outra Marca"), ADMIN)
+        self.criar(numero_serie="B-02", potencia_kw="10", usina="Usina Norte")
+        self.criar(numero_serie="A-01", potencia_kw="3", situacao="Inativo")
+        inversores.criar_inversor(dados_inversor(outra["id"], numero_serie="C-03", potencia_kw="7"), ADMIN)
+
+    def series(self, filtros=None, ordem=""):
+        return [i["numero_serie"] for i in inversores.buscar_inversores(filtros or {}, ordem)]
+
+    def test_ordem_padrao_por_serie(self):
+        self.assertEqual(self.series(), ["A-01", "B-02", "C-03"])
+
+    def test_ordens_disponiveis(self):
+        self.assertEqual(self.series(ordem="-serie"), ["C-03", "B-02", "A-01"])
+        self.assertEqual(self.series(ordem="potencia"), ["A-01", "C-03", "B-02"])
+        self.assertEqual(self.series(ordem="-potencia"), ["B-02", "C-03", "A-01"])
+
+    def test_ordem_desconhecida_usa_a_padrao(self):
+        self.assertEqual(self.series(ordem="qualquer"), ["A-01", "B-02", "C-03"])
+
+    def test_filtros_combinados(self):
+        self.assertEqual(self.series({"usina": "norte"}), ["B-02"])
+        self.assertEqual(self.series({"situacao": "Inativo"}), ["A-01"])
+        self.assertEqual(self.series({"marca_id": str(self.marca["id"])}), ["A-01", "B-02"])
+        self.assertEqual(self.series({"marca_id": str(self.marca["id"]), "situacao": "Ativo"}), ["B-02"])
+        self.assertEqual(self.series({"modelo": "inexistente"}), [])
+
+    def test_tabela_de_exportacao(self):
+        colunas, linhas = inversores.tabela_de_exportacao(inversores.buscar_inversores({"serie": "B-02"}))
+        self.assertEqual(colunas, ["Número de Série", "Potência", "Modelo", "Fabricante", "Fornecedor",
+                                   "Usina", "Posse", "Situação", "Garantia de Compra",
+                                   "Garantia de Instalação"])
+        self.assertEqual(linhas, [["B-02", "10 kW", "Modelo Estudo A", "Marca Estudo A",
+                                   "Fornecedor Estudo A", "Usina Norte", "Operadora Estudo A",
+                                   "Ativo", "", ""]])
